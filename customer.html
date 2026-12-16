@@ -140,29 +140,30 @@ Shop from local stores in Balurghat and get your groceries delivered.
 
 <!-- CHECKOUT -->
 <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50">
-<div class="bg-white rounded-2xl max-w-lg mx-auto mt-10 p-6">
+<div class="bg-white rounded-2xl max-w-lg mx-auto mt-10 p-6 max-h-[92vh] overflow-y-auto">
 
 <h2 class="text-2xl font-extrabold mb-5">Checkout</h2>
 
 <input id="customerName"
  class="w-full border rounded-xl px-4 py-3 mb-3"
- placeholder="Full Name">
+ placeholder="Full Name"
+ maxlength="80">
 
 <input id="customerPhone"
  class="w-full border rounded-xl px-4 py-3 mb-3"
  placeholder="10 Digit Mobile Number"
- maxlength="10">
+ maxlength="10"
+ inputmode="numeric">
 
 <textarea id="customerAddress"
  class="w-full border rounded-xl px-4 py-3 mb-3"
  rows="3"
+ maxlength="300"
  placeholder="Delivery Address"></textarea>
 
-<select id="paymentMethod"
- class="w-full border rounded-xl px-4 py-3 mb-4">
-<option value="COD">Cash on Delivery</option>
-<option value="ONLINE">Online Payment</option>
-</select>
+<div class="w-full border rounded-xl px-4 py-3 mb-4 bg-gray-50 text-gray-700">
+💵 Payment: Cash on Delivery
+</div>
 
 <div id="checkoutSummary" class="border rounded-xl p-4 mb-4"></div>
 
@@ -184,7 +185,10 @@ Place Order
 
 <div class="flex justify-between mb-5">
 <h2 class="text-2xl font-extrabold">My Orders</h2>
+<div class="flex gap-2 items-center">
+<button id="refreshOrdersBtn" class="btn soft">Refresh</button>
 <button id="closeOrdersBtn" class="text-2xl">×</button>
+</div>
 </div>
 
 <div id="orders"></div>
@@ -194,7 +198,9 @@ Place Order
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getFirestore, collection, getDocs, getDoc, doc, addDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDP_7SwtGtDJcMyu0mK5mjyj_VS8DwzmG8",
@@ -214,7 +220,7 @@ const FREE_DELIVERY_LIMIT = 199;
 const DELIVERY_CHARGE = 30;
 const PLATFORM_CHARGE = 30;
 
-const ORDERS_KEY = "freshBasketOrders";
+const ORDER_IDS_KEY = "kbeOrderIds";
 const CART_KEY = "freshBasketCart";
 const PLACEHOLDER = "https://placehold.co/500x300/e8f5eb/166534?text=Kacha+Bazar+Express";
 
@@ -222,6 +228,7 @@ let category = "All";
 let products = [];
 let loaded = false;
 let loadError = false;
+let placing = false;
 
 function readJSON(key, fallback) {
   try {
@@ -250,25 +257,27 @@ function saveCart() {
   updateCartCount();
 }
 
+function mapProduct(id, x) {
+  return {
+    id: id,
+    name: String(x.name || ""),
+    category: String(x.category || "Other"),
+    weight: String(x.weight || x.unit || ""),
+    price: Number(x.price) || 0,
+    originalPrice: Number(x.originalPrice) || 0,
+    stock: Number(x.stock ?? 0),
+    shopId: String(x.shopId || ""),
+    shopName: String(x.shopName || ""),
+    image: x.image || ""
+  };
+}
+
 /* ---------- Products from Firestore ---------- */
 async function loadProducts() {
   try {
     const snap = await getDocs(collection(db, "products"));
-    products = snap.docs.map(d => {
-      const x = d.data();
-      return {
-        id: d.id,
-        name: String(x.name || ""),
-        category: String(x.category || "Other"),
-        weight: String(x.weight || x.unit || ""),
-        price: Number(x.price) || 0,
-        originalPrice: Number(x.originalPrice) || 0,
-        stock: Number(x.stock ?? 0),
-        shopId: String(x.shopId || ""),
-        shopName: String(x.shopName || ""),
-        image: x.image || ""
-      };
-    }).filter(p => p.name && p.price > 0 && p.shopId);
+    products = snap.docs.map(d => mapProduct(d.id, d.data()))
+      .filter(p => p.name && p.price > 0 && p.shopId);
     loaded = true;
     loadError = false;
 
@@ -442,15 +451,19 @@ function removeItem(productId) {
   renderCart();
 }
 
+function totalsFor(subtotal) {
+  const delivery = subtotal >= FREE_DELIVERY_LIMIT ? 0 : DELIVERY_CHARGE;
+  const total = subtotal + delivery + PLATFORM_CHARGE;
+  return { subtotal, delivery, total };
+}
+
 function calcTotals() {
   let subtotal = 0;
   cart.forEach(item => {
     const p = products.find(x => x.id === item.productId);
     if (p) subtotal += p.price * item.qty;
   });
-  const delivery = subtotal >= FREE_DELIVERY_LIMIT ? 0 : DELIVERY_CHARGE;
-  const total = subtotal + delivery + PLATFORM_CHARGE;
-  return { subtotal, delivery, total };
+  return totalsFor(subtotal);
 }
 
 function renderCart() {
@@ -523,11 +536,6 @@ Remove
 </div>
 
 <div class="flex justify-between">
-<span>Taxes</span>
-<b>₹0</b>
-</div>
-
-<div class="flex justify-between">
 <span>Platform Charge</span>
 <b>₹${PLATFORM_CHARGE}</b>
 </div>
@@ -546,7 +554,7 @@ Proceed to Checkout
 </div>`;
 }
 
-/* ---------- Checkout (orders abhi browser me; Phase 2 me Firestore) ---------- */
+/* ---------- Checkout ---------- */
 function openCheckout() {
   if (cart.length === 0) return;
   const { subtotal, delivery, total } = calcTotals();
@@ -566,11 +574,6 @@ function openCheckout() {
 <div class="flex justify-between">
 <span>Delivery</span>
 <b>${delivery === 0 ? "FREE" : "₹" + delivery}</b>
-</div>
-
-<div class="flex justify-between">
-<span>Taxes</span>
-<b>₹0</b>
 </div>
 
 <div class="flex justify-between">
@@ -594,14 +597,19 @@ function closeCheckout() {
   $("checkoutModal").classList.add("hidden");
 }
 
-function placeOrder() {
+function shortRef(id) {
+  return String(id).slice(0, 6).toUpperCase();
+}
+
+async function placeOrder() {
+  if (placing) return;
+
   const name = $("customerName").value.trim();
   const phone = $("customerPhone").value.trim();
   const address = $("customerAddress").value.trim();
-  const payment = $("paymentMethod").value;
 
   if (!/^[A-Za-z ]{3,}$/.test(name)) {
-    alert("Please enter a valid full name.");
+    alert("Please enter a valid full name (sirf English letters).");
     return;
   }
   if (!/^[6-9][0-9]{9}$/.test(phone)) {
@@ -612,82 +620,148 @@ function placeOrder() {
     alert("Please enter complete delivery address.");
     return;
   }
-
-  const items = [];
-  cart.forEach(item => {
-    const p = products.find(x => x.id === item.productId);
-    if (!p) return;
-    items.push({
-      productId: p.id,
-      name: p.name,
-      qty: item.qty,
-      price: p.price,
-      shopId: p.shopId,
-      shopName: p.shopName
-    });
-  });
-
-  if (items.length === 0) {
-    alert("Cart me koi valid product nahi hai.");
+  if (cart.length === 0) {
+    alert("Cart khaali hai.");
     return;
   }
 
-  const { subtotal, delivery, total } = calcTotals();
-  const orders = readJSON(ORDERS_KEY, []);
+  placing = true;
+  const btn = $("placeOrderBtn");
+  btn.disabled = true;
+  btn.textContent = "Placing...";
 
-  const order = {
-    id: "KB" + Date.now(),
-    date: new Date().toLocaleString(),
-    customerName: name,
-    customerPhone: phone,
-    address: address,
-    shopId: cart[0].shopId,
-    shopName: cart[0].shopName,
-    items: items,
-    subtotal: subtotal,
-    delivery: delivery,
-    taxes: 0,
-    platformCharge: PLATFORM_CHARGE,
-    total: total,
-    paymentMethod: payment,
-    status: "Order Placed",
-    cashCollected: payment === "COD" ? false : true
-  };
+  try {
+    // Taaza price aur stock Firestore se dobara check karo
+    const shopId = cart[0].shopId;
+    const items = [];
+    let subtotal = 0;
 
-  orders.unshift(order);
-  try { localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); } catch (e) {}
+    for (const line of cart) {
+      const snap = await getDoc(doc(db, "products", line.productId));
+      if (!snap.exists()) {
+        throw new Error("Ek product ab available nahi hai. Cart refresh karke dobara try karein.");
+      }
+      const fresh = mapProduct(snap.id, snap.data());
+      if (fresh.shopId !== shopId) {
+        throw new Error("Cart me alag dukaan ka product mila. Cart saaf karke dobara try karein.");
+      }
+      if (fresh.stock < line.qty) {
+        throw new Error('"' + fresh.name + '" ka stock kam hai (sirf ' + fresh.stock + ' bacha hai).');
+      }
+      items.push({
+        productId: fresh.id,
+        name: fresh.name,
+        qty: line.qty,
+        price: fresh.price
+      });
+      subtotal += fresh.price * line.qty;
+    }
 
-  cart = [];
-  saveCart();
+    const { delivery, total } = totalsFor(subtotal);
 
-  closeCheckout();
-  closeCart();
+    const ref = await addDoc(collection(db, "orders"), {
+      shopId: shopId,
+      shopName: cart[0].shopName,
+      customerName: name,
+      customerPhone: phone,
+      address: address,
+      items: items,
+      subtotal: subtotal,
+      delivery: delivery,
+      platformCharge: PLATFORM_CHARGE,
+      total: total,
+      paymentMethod: "COD",
+      status: "Order Placed",
+      cashCollected: false,
+      createdAt: serverTimestamp()
+    });
 
-  alert(
-    "Order placed successfully!\n\n" +
-    "Order ID: " + order.id +
-    "\nTotal: ₹" + total
-  );
+    const ids = readJSON(ORDER_IDS_KEY, []);
+    ids.unshift(ref.id);
+    try { localStorage.setItem(ORDER_IDS_KEY, JSON.stringify(ids.slice(0, 30))); } catch (e) {}
+
+    cart = [];
+    saveCart();
+    closeCheckout();
+    closeCart();
+    loadProducts();
+
+    alert(
+      "Order placed successfully!\n\n" +
+      "Order ID: " + shortRef(ref.id) +
+      "\nTotal: ₹" + total +
+      "\n\nDukaan wala jald hi aapse sampark karega."
+    );
+  } catch (err) {
+    if (err && err.code === "permission-denied") {
+      alert("Order nahi ho paaya. Ye dukaan abhi orders nahi le rahi ho sakti hai.");
+    } else {
+      alert("Order nahi ho paaya: " + (err.message || "Dobara try karein."));
+    }
+  } finally {
+    placing = false;
+    btn.disabled = false;
+    btn.textContent = "Place Order";
+  }
 }
 
-function showOrders() {
-  const orders = readJSON(ORDERS_KEY, []);
+/* ---------- My Orders (Firestore se live status) ---------- */
+const STATUS_TEXT = {
+  "Order Placed": "Order mil gaya, dukaan ke confirm karne ka intezaar hai",
+  "Confirmed": "Dukaan ne order confirm kar liya",
+  "Packed": "Order pack ho gaya",
+  "Out for Delivery": "Order delivery ke liye nikal gaya",
+  "Delivered": "Order deliver ho gaya",
+  "Cancelled": "Order cancel ho gaya"
+};
 
-  $("orders").innerHTML = orders.length === 0
-    ? `<div class="text-center py-10 text-gray-500">No orders yet.</div>`
-    : orders.map(o => `
+function dateText(o) {
+  if (o.createdAt && typeof o.createdAt.toDate === "function") {
+    return o.createdAt.toDate().toLocaleString("en-IN");
+  }
+  return "";
+}
+
+async function showOrders() {
+  $("ordersModal").classList.remove("hidden");
+  const box = $("orders");
+  const ids = readJSON(ORDER_IDS_KEY, []);
+
+  if (!Array.isArray(ids) || ids.length === 0) {
+    box.innerHTML = `<div class="text-center py-10 text-gray-500">No orders yet.<br><span class="text-xs">Orders sirf isi phone/browser me dikhte hain jisse order kiya gaya ho.</span></div>`;
+    return;
+  }
+
+  box.innerHTML = `<div class="text-center py-10 text-gray-500">Orders load ho rahe hain...</div>`;
+
+  const results = [];
+  for (const id of ids.slice(0, 20)) {
+    try {
+      const snap = await getDoc(doc(db, "orders", id));
+      if (snap.exists()) results.push({ id: snap.id, ...snap.data() });
+    } catch (e) {}
+  }
+
+  if (results.length === 0) {
+    box.innerHTML = `<div class="text-center py-10 text-gray-500">Orders load nahi ho paaye. Internet check karke Refresh dabayein.</div>`;
+    return;
+  }
+
+  box.innerHTML = results.map(o => `
 <div class="border rounded-2xl p-4 mb-4">
 
-<div class="flex justify-between">
+<div class="flex justify-between gap-2">
 <div>
-<b>${esc(o.id)}</b>
-<div class="text-sm text-gray-500">${esc(o.date)}</div>
+<b>Order #${esc(shortRef(o.id))}</b>
+<div class="text-sm text-gray-500">${esc(dateText(o))}</div>
 </div>
 
-<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm h-fit">
 ${esc(o.status)}
 </span>
 </div>
+
+<div class="text-sm text-green-700 mt-2">${esc(STATUS_TEXT[o.status] || "")}</div>
 
 <div class="mt-3">
 <b>${esc(o.shopName)}</b>
@@ -703,12 +777,10 @@ ${(o.items || []).map(i => esc(i.name) + " × " + esc(i.qty)).join("<br>")}
 </div>
 
 <div class="text-sm mt-2">
-Payment: ${esc(o.paymentMethod)}
+Payment: Cash on Delivery
 </div>
 
 </div>`).join("");
-
-  $("ordersModal").classList.remove("hidden");
 }
 
 function closeOrders() {
@@ -720,6 +792,7 @@ $("search").addEventListener("input", renderProducts);
 $("openCartBtn").addEventListener("click", openCart);
 $("closeCartBtn").addEventListener("click", closeCart);
 $("ordersBtn").addEventListener("click", showOrders);
+$("refreshOrdersBtn").addEventListener("click", showOrders);
 $("closeOrdersBtn").addEventListener("click", closeOrders);
 $("closeCheckoutBtn").addEventListener("click", closeCheckout);
 $("placeOrderBtn").addEventListener("click", placeOrder);
