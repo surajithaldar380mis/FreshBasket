@@ -24,27 +24,12 @@
 <meta name="twitter:title" content="Kacha Bazar Express Shop">
 <meta name="twitter:description" content="Manage grocery products and stock with Kacha Bazar Express.">
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "name": "Kacha Bazar Express Shop",
-  "url": "https://surajithaldar380mis.github.io/FreshBasket/shop.html",
-  "description": "Kacha Bazar Express shop management panel for managing grocery products and stock.",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "Kacha Bazar Express",
-    "url": "https://surajithaldar380mis.github.io/FreshBasket/"
-  },
-  "inLanguage": "en-IN"
-}
-</script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f7f3;color:#17251b}
 button,input,select{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
 .header{background:#15803d;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:800}
@@ -63,6 +48,10 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .red{background:#fee2e2;color:#b91c1c}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .notice{background:#eff6ff;color:#1e40af;padding:12px;border-radius:8px;font-size:13px;line-height:1.6;margin:15px 0}
+.warn{background:#fffbeb;color:#92400e}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{flex:1;border:1px solid #d5dfd6;background:white;color:#166534;border-radius:8px;padding:10px;font-weight:bold}
+.tab.active{background:#15803d;color:white;border-color:#15803d}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .stat{background:white;padding:16px;border-radius:12px;border:1px solid #e5eee6}
 .stat strong{display:block;font-size:24px;color:#15803d;margin-top:6px}
@@ -75,6 +64,7 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .product-body{padding:13px}
 .product-name{font-weight:800;overflow-wrap:anywhere}
 .product-price{color:#15803d;font-size:20px;font-weight:800;margin:8px 0}
+.product-price s{color:#94a3a0;font-size:13px;font-weight:400;margin-left:6px}
 .product-meta{font-size:12px;color:#647067;line-height:1.8;overflow-wrap:anywhere}
 .product .actions{margin-top:12px}
 .product .btn{font-size:12px;padding:9px 12px}
@@ -104,21 +94,33 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
 </header>
 
 <main class="container">
+
   <section id="loginSection" class="card" style="max-width:500px;margin:35px auto">
-    <h1>Shop Login</h1>
-    <p class="muted">Apni shop details enter karein.</p>
-    <div class="notice">Demo login hai. Abhi password-based secure authentication nahi hai.</div>
-    <form id="loginForm" class="form-grid">
-      <div class="full">
+    <div class="tabs">
+      <button id="tabLogin" class="tab active" type="button">Login</button>
+      <button id="tabSignup" class="tab" type="button">Nayi Shop Banayein</button>
+    </div>
+    <h1 id="authTitle">Shop Login</h1>
+    <p id="authHelp" class="muted">Apna email aur password daalein.</p>
+
+    <form id="authForm" class="form-grid">
+      <div id="shopNameWrap" class="full hidden">
         <label for="shopNameInput">Shop Name *</label>
-        <input id="shopNameInput" maxlength="80" required placeholder="Example: Fresh Mart">
+        <input id="shopNameInput" maxlength="80" placeholder="Example: Fresh Mart">
       </div>
       <div class="full">
-        <label for="shopIdInput">Shop ID *</label>
-        <input id="shopIdInput" maxlength="50" required placeholder="Example: SHOP001">
+        <label for="emailInput">Email *</label>
+        <input id="emailInput" type="email" required autocomplete="email" placeholder="shop@example.com">
       </div>
       <div class="full">
-        <button class="btn green" style="width:100%" type="submit">Open Shop Dashboard</button>
+        <label for="passwordInput">Password *</label>
+        <input id="passwordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="Kam se kam 6 akshar">
+      </div>
+      <div class="full">
+        <button id="authSubmit" class="btn green" style="width:100%" type="submit">Login</button>
+      </div>
+      <div class="full">
+        <button id="forgotBtn" class="btn light" style="width:100%" type="button">Password bhool gaye?</button>
       </div>
     </form>
   </section>
@@ -127,7 +129,14 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
     <div class="card">
       <h1>Shop Dashboard</h1>
       <p class="muted">Welcome, <strong id="currentShopName"></strong></p>
-      <p class="muted">Shop ID: <strong id="currentShopId"></strong></p>
+      <p class="muted">Email: <strong id="currentShopEmail"></strong></p>
+    </div>
+
+    <div id="pendingNotice" class="notice warn hidden">
+      Aapki shop abhi <strong>approval ke liye pending</strong> hai. Approve hone ke baad hi aap products add kar payenge.
+      <div class="actions" style="margin-top:10px">
+        <button id="refreshStatusBtn" class="btn light" type="button">Status dobara check karein</button>
+      </div>
     </div>
 
     <div class="stats">
@@ -147,8 +156,13 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
         </div>
 
         <div>
-          <label for="productPrice">Price (₹) *</label>
+          <label for="productPrice">Selling Price (₹) *</label>
           <input id="productPrice" type="number" min="0.01" max="1000000" step="0.01" required placeholder="120">
+        </div>
+
+        <div>
+          <label for="productOriginalPrice">Original Price / MRP (₹, optional)</label>
+          <input id="productOriginalPrice" type="number" min="0" max="1000000" step="0.01" placeholder="150">
         </div>
 
         <div>
@@ -168,17 +182,17 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
         <div>
           <label for="productUnit">Unit</label>
           <select id="productUnit">
-            <option value="piece">Piece</option><option value="kg">Kg</option>
+            <option value="1 piece">Piece</option><option value="1 Kg">Kg</option>
             <option value="500 g">500 g</option><option value="250 g">250 g</option>
-            <option value="litre">Litre</option><option value="500 ml">500 ml</option>
-            <option value="pack">Pack</option><option value="dozen">Dozen</option>
+            <option value="1 Litre">Litre</option><option value="500 ml">500 ml</option>
+            <option value="1 pack">Pack</option><option value="1 Dozen">Dozen</option>
           </select>
         </div>
 
         <div class="full">
           <label for="productImage">Upload Product Photo</label>
           <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
-          <p class="muted">JPG, PNG ya WEBP. Maximum file size 10 MB.</p>
+          <p class="muted">JPG, PNG ya WEBP. Photo apne aap chhoti kar di jaati hai.</p>
           <img id="productImagePreview" class="hidden" alt="Product photo preview">
         </div>
 
@@ -215,95 +229,212 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
 <footer>© 2026 Kacha Bazar Express · Shop Management Panel</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
-"use strict";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+  collection, query, where, getDocs, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const PRODUCTS_KEY = "freshBasketProducts";
-const SESSION_KEY = "freshBasketDemoShop";
+const firebaseConfig = {
+  apiKey: "AIzaSyDP_7SwtGtDJcMyu0mK5mjyj_VS8DwzmG8",
+  authDomain: "kachabazarexpress-d9f77.firebaseapp.com",
+  projectId: "kachabazarexpress-d9f77",
+  storageBucket: "kachabazarexpress-d9f77.firebasestorage.app",
+  messagingSenderId: "800680173281",
+  appId: "1:800680173281:web:ffdad50253932a3ed6a1a0"
+};
 
-let currentShop = null;
-let editingProductId = null;
-let products = [];
-let selectedImageData = "";
-let existingImageData = "";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
+const PLACEHOLDER = "https://placehold.co/500x300/e8f5eb/166534?text=Kacha+Bazar+Express";
+
+let currentUser = null;
+let currentShop = null;
+let myProducts = [];
+let editingProductId = null;
+let selectedImageData = "";
+let existingImageData = "";
+let authMode = "login";
+let suppressAuth = false;
 
 function showToast(message) {
   const toast = $("toast");
   toast.textContent = message;
   toast.style.display = "block";
   clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toast.style.display = "none", 3200);
+  showToast.timer = setTimeout(() => toast.style.display = "none", 4200);
 }
 
-function createId() {
-  return "fb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+function safeImg(url) {
+  return (typeof url === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(url)) ? url : PLACEHOLDER;
 }
 
-function readProducts() {
+function authErrorMessage(err) {
+  const code = err && err.code ? err.code : "";
+  const map = {
+    "auth/email-already-in-use": "Is email se account pehle se bana hai. Login karein.",
+    "auth/invalid-email": "Email sahi nahi hai.",
+    "auth/weak-password": "Password kam se kam 6 akshar ka rakhein.",
+    "auth/invalid-credential": "Email ya password galat hai.",
+    "auth/user-not-found": "Is email se koi account nahi mila.",
+    "auth/wrong-password": "Email ya password galat hai.",
+    "auth/too-many-requests": "Bahut zyada koshish ho gayi. Thodi der baad try karein.",
+    "auth/network-request-failed": "Internet check karein.",
+    "auth/operation-not-allowed": "Firebase me Email/Password login chalu nahi hai."
+  };
+  return map[code] || ("Error: " + (code || (err && err.message) || "kuch galat hua"));
+}
+
+/* ---------- Login / Signup tabs ---------- */
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
+  $("tabLogin").classList.toggle("active", !signup);
+  $("tabSignup").classList.toggle("active", signup);
+  $("shopNameWrap").classList.toggle("hidden", !signup);
+  $("authTitle").textContent = signup ? "Nayi Shop Banayein" : "Shop Login";
+  $("authHelp").textContent = signup
+    ? "Shop ka naam, email aur password daalein. Account banne ke baad approval ka intezaar karna hoga."
+    : "Apna email aur password daalein.";
+  $("authSubmit").textContent = signup ? "Account Banayein" : "Login";
+  $("passwordInput").setAttribute("autocomplete", signup ? "new-password" : "current-password");
+}
+$("tabLogin").addEventListener("click", () => setAuthMode("login"));
+$("tabSignup").addEventListener("click", () => setAuthMode("signup"));
+
+$("authForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const email = $("emailInput").value.trim();
+  const password = $("passwordInput").value;
+  const btn = $("authSubmit");
+  btn.disabled = true;
+
   try {
-    const data = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "[]");
-    if (!Array.isArray(data)) throw new Error("Invalid data");
-    return data;
-  } catch (error) {
-    showToast("Products data read nahi hua. Browser storage check karein.");
-    return [];
+    if (authMode === "signup") {
+      const name = $("shopNameInput").value.trim();
+      if (name.length < 2) {
+        showToast("Shop ka naam likhein.");
+        return;
+      }
+      suppressAuth = true;
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, "shops", cred.user.uid), {
+        name: name,
+        approved: false,
+        createdAt: serverTimestamp()
+      });
+      suppressAuth = false;
+      await openDashboard(cred.user);
+      showToast("Account ban gaya. Approval ke baad products add kar payenge.");
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+  } catch (err) {
+    suppressAuth = false;
+    showToast(authErrorMessage(err));
+    if (auth.currentUser && authMode === "signup") {
+      openDashboard(auth.currentUser).catch(() => {});
+    }
+  } finally {
+    btn.disabled = false;
   }
-}
+});
 
-function saveProducts(data) {
+$("forgotBtn").addEventListener("click", async () => {
+  const email = $("emailInput").value.trim();
+  if (!email) return showToast("Pehle upar email likhein.");
   try {
-    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(data));
-    return true;
-  } catch (error) {
-    showToast("Storage full ho sakti hai. Photo chhoti karein ya kuch purane products delete karein.");
-    return false;
+    await sendPasswordResetEmail(auth, email);
+    showToast("Password badalne ka link email par bhej diya (spam folder bhi dekhein).");
+  } catch (err) {
+    showToast(authErrorMessage(err));
   }
-}
+});
 
-function normalizeId(value) {
-  return String(value ?? "").trim().toLowerCase();
-}
+$("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  showToast("Logout ho gaye.");
+});
 
-function belongsToCurrentShop(product) {
-  return normalizeId(product.shopId) === normalizeId(currentShop.id);
-}
+onAuthStateChanged(auth, user => {
+  if (suppressAuth) return;
+  if (user) {
+    openDashboard(user).catch(err => showToast(authErrorMessage(err)));
+  } else {
+    showLogin();
+  }
+});
 
-function startSession(shop) {
-  currentShop = shop;
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(shop));
-  $("loginSection").classList.add("hidden");
-  $("dashboardSection").classList.remove("hidden");
-  $("logoutBtn").classList.remove("hidden");
-  $("currentShopName").textContent = shop.name;
-  $("currentShopId").textContent = shop.id;
-  renderProducts();
-}
-
-function endSession() {
+function showLogin() {
+  currentUser = null;
   currentShop = null;
-  sessionStorage.removeItem(SESSION_KEY);
+  myProducts = [];
   $("loginSection").classList.remove("hidden");
   $("dashboardSection").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
-  $("loginForm").reset();
+  $("authForm").reset();
   resetProductForm(false);
 }
 
-$("loginForm").addEventListener("submit", event => {
-  event.preventDefault();
-  const name = $("shopNameInput").value.trim();
-  const id = $("shopIdInput").value.trim();
-  if (!name || !id) return showToast("Shop Name aur Shop ID enter karein.");
-  startSession({name, id});
-  showToast("Shop Panel open ho gaya.");
+async function loadShopStatus(user) {
+  let snap = await getDoc(doc(db, "shops", user.uid));
+  if (!snap.exists()) {
+    const fallbackName = (user.email || "Shop").split("@")[0];
+    await setDoc(doc(db, "shops", user.uid), {
+      name: fallbackName,
+      approved: false,
+      createdAt: serverTimestamp()
+    });
+    snap = await getDoc(doc(db, "shops", user.uid));
+  }
+  currentShop = snap.data();
+  const approved = currentShop.approved === true;
+  $("pendingNotice").classList.toggle("hidden", approved);
+  $("productFormCard").classList.toggle("hidden", !approved);
+}
+
+async function openDashboard(user) {
+  currentUser = user;
+  await loadShopStatus(user);
+  $("loginSection").classList.add("hidden");
+  $("dashboardSection").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("currentShopName").textContent = currentShop.name || "";
+  $("currentShopEmail").textContent = user.email || "";
+  await loadMyProducts();
+}
+
+$("refreshStatusBtn").addEventListener("click", async () => {
+  if (!currentUser) return;
+  try {
+    await loadShopStatus(currentUser);
+    showToast(currentShop.approved === true ? "Shop approve ho gayi hai." : "Abhi approval baaki hai.");
+  } catch (err) {
+    showToast(authErrorMessage(err));
+  }
 });
 
-$("logoutBtn").addEventListener("click", () => {
-  endSession();
-  showToast("Logout ho gaye.");
-});
+/* ---------- Products ---------- */
+async function loadMyProducts() {
+  if (!currentUser) return;
+  try {
+    const q = query(collection(db, "products"), where("shopId", "==", currentUser.uid));
+    const snap = await getDocs(q);
+    myProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (err) {
+    myProducts = [];
+    showToast("Products load nahi hue. Internet check karein.");
+  }
+  renderProducts();
+}
 
 function compressProductImage(file) {
   return new Promise((resolve, reject) => {
@@ -313,7 +444,7 @@ function compressProductImage(file) {
       const img = new Image();
       img.onerror = () => reject(new Error("Image load failed"));
       img.onload = () => {
-        const maxSide = 900;
+        const maxSide = 700;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(img.width * scale));
@@ -323,7 +454,7 @@ function compressProductImage(file) {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.65));
+        resolve(canvas.toDataURL("image/jpeg", 0.6));
       };
       img.src = reader.result;
     };
@@ -331,27 +462,30 @@ function compressProductImage(file) {
   });
 }
 
-$("productImage").addEventListener("change", async function() {
+$("productImage").addEventListener("change", async function () {
   const file = this.files[0];
   if (!file) {
     selectedImageData = "";
     return;
   }
-
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
     showToast("Sirf JPG, PNG ya WEBP select karein.");
     this.value = "";
     return;
   }
-
   if (file.size > 10 * 1024 * 1024) {
     showToast("Photo 10 MB se chhoti honi chahiye.");
     this.value = "";
     return;
   }
-
   try {
-    selectedImageData = await compressProductImage(file);
+    const data = await compressProductImage(file);
+    if (data.length > 600000) {
+      showToast("Photo abhi bhi badi hai. Koi chhoti ya saaf photo try karein.");
+      this.value = "";
+      return;
+    }
+    selectedImageData = data;
     const preview = $("productImagePreview");
     preview.src = selectedImageData;
     preview.classList.remove("hidden");
@@ -375,16 +509,18 @@ function resetProductForm(showMessage = true) {
   editingProductId = null;
   if (showMessage) showToast("Form reset ho gaya.");
 }
-
 $("resetFormBtn").addEventListener("click", () => resetProductForm());
 $("cancelEditBtn").addEventListener("click", () => resetProductForm());
 
-$("productForm").addEventListener("submit", event => {
+$("productForm").addEventListener("submit", async event => {
   event.preventDefault();
-  if (!currentShop) return;
+  if (!currentUser || !currentShop) return;
+  if (currentShop.approved !== true) return showToast("Shop abhi approve nahi hui hai.");
 
   const name = $("productName").value.trim();
   const price = Number($("productPrice").value);
+  const originalRaw = $("productOriginalPrice").value.trim();
+  const originalPrice = originalRaw === "" ? 0 : Number(originalRaw);
   const category = $("productCategory").value;
   const stock = Number($("productStock").value);
   const unit = $("productUnit").value;
@@ -394,61 +530,49 @@ $("productForm").addEventListener("submit", event => {
   if (!name || !Number.isFinite(price) || price <= 0) {
     return showToast("Valid product name aur price enter karein.");
   }
+  if (originalRaw !== "" && (!Number.isFinite(originalPrice) || originalPrice <= price)) {
+    return showToast("Original price, selling price se zyada honi chahiye (ya khali chhod dein).");
+  }
   if (!Number.isInteger(stock) || stock < 0) {
     return showToast("Stock 0 ya usse bada poora number hona chahiye.");
   }
 
-  products = readProducts();
-
-  if (editingProductId !== null) {
-    const index = products.findIndex(product =>
-      String(product.id) === String(editingProductId) && belongsToCurrentShop(product)
-    );
-
-    if (index === -1) {
-      showToast("Product nahi mila.");
-      renderProducts();
-      resetProductForm(false);
-      return;
-    }
-
-    products[index] = {
-      ...products[index],
-      name, price, category, stock, unit, description,
-      shopId: currentShop.id,
-      shopName: currentShop.name
-    };
-
-    if (image) products[index].image = image;
-
-    if (!saveProducts(products)) return;
-    resetProductForm(false);
-    renderProducts();
-    showToast("Product update ho gaya.");
-    return;
-  }
-
-  const newProduct = {
-    id: createId(),
-    name, price, category, stock, unit, description,
+  const data = {
+    name, price, originalPrice, category, stock,
+    weight: unit, description,
     image: image || "",
-    shopId: currentShop.id,
-    shopName: currentShop.name
+    shopName: currentShop.name || ""
   };
 
-  products.push(newProduct);
-  if (!saveProducts(products)) return;
-
-  resetProductForm(false);
-  renderProducts();
-  showToast("Product successfully add ho gaya.");
+  const saveBtn = $("saveProductBtn");
+  saveBtn.disabled = true;
+  try {
+    if (editingProductId !== null) {
+      await updateDoc(doc(db, "products", editingProductId), data);
+      showToast("Product update ho gaya.");
+    } else {
+      await addDoc(collection(db, "products"), {
+        ...data,
+        shopId: currentUser.uid,
+        createdAt: serverTimestamp()
+      });
+      showToast("Product successfully add ho gaya.");
+    }
+    resetProductForm(false);
+    await loadMyProducts();
+  } catch (err) {
+    if (err && err.code === "permission-denied") {
+      showToast("Permission nahi mili. Shop approve hui hai? Dobara login karke dekhein.");
+    } else {
+      showToast("Product save nahi hua: " + (err.code || err.message));
+    }
+  } finally {
+    saveBtn.disabled = false;
+  }
 });
 
 function renderProducts() {
-  if (!currentShop) return;
-  products = readProducts();
-
-  const mine = products.filter(belongsToCurrentShop);
+  const mine = myProducts;
   $("totalProducts").textContent = mine.length;
   $("inStockProducts").textContent = mine.filter(p => Number(p.stock ?? 0) > 0).length;
   $("outStockProducts").textContent = mine.filter(p => Number(p.stock ?? 0) <= 0).length;
@@ -478,11 +602,7 @@ function renderProducts() {
     const image = document.createElement("img");
     image.alt = product.name || "Product";
     image.loading = "lazy";
-    image.src = product.image || "https://placehold.co/500x300/e8f5eb/166534?text=Kacha+Bazar+Express";
-    image.onerror = () => {
-      image.onerror = null;
-      image.src = "https://placehold.co/500x300/e8f5eb/166534?text=No+Photo";
-    };
+    image.src = safeImg(product.image);
 
     const body = document.createElement("div");
     body.className = "product-body";
@@ -494,12 +614,16 @@ function renderProducts() {
     const price = document.createElement("div");
     price.className = "product-price";
     price.textContent = "₹" + Number(product.price || 0).toFixed(2);
+    if (Number(product.originalPrice) > Number(product.price)) {
+      const old = document.createElement("s");
+      old.textContent = "₹" + Number(product.originalPrice).toFixed(2);
+      price.append(old);
+    }
 
     const meta = document.createElement("div");
     meta.className = "product-meta";
     meta.textContent = "Category: " + (product.category || "Other") +
-      " · Stock: " + Number(product.stock ?? 0) + " " + (product.unit || "piece") +
-      " · Shop: " + (product.shopName || product.shopId || "Existing shop");
+      " · Stock: " + Number(product.stock ?? 0) + " · " + (product.weight || "");
 
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -533,17 +657,16 @@ function renderProducts() {
 }
 
 function editProduct(id) {
-  const product = readProducts().find(item =>
-    String(item.id) === String(id) && belongsToCurrentShop(item)
-  );
+  const product = myProducts.find(item => item.id === id);
   if (!product) return showToast("Product nahi mila.");
 
   editingProductId = product.id;
   $("productName").value = product.name || "";
   $("productPrice").value = product.price ?? "";
+  $("productOriginalPrice").value = Number(product.originalPrice) > 0 ? product.originalPrice : "";
   $("productCategory").value = product.category || "Other";
   $("productStock").value = Number(product.stock ?? 0);
-  $("productUnit").value = product.unit || "piece";
+  $("productUnit").value = product.weight || "1 piece";
   $("productDescription").value = product.description || "";
 
   selectedImageData = "";
@@ -552,7 +675,7 @@ function editProduct(id) {
 
   const preview = $("productImagePreview");
   if (existingImageData) {
-    preview.src = existingImageData;
+    preview.src = safeImg(existingImageData);
     preview.classList.remove("hidden");
   } else {
     preview.removeAttribute("src");
@@ -562,44 +685,27 @@ function editProduct(id) {
   $("formTitle").textContent = "✏️ Edit Product";
   $("saveProductBtn").textContent = "Update Product";
   $("cancelEditBtn").classList.remove("hidden");
-  $("productFormCard").scrollIntoView({behavior:"smooth", block:"start"});
+  $("productFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function deleteProduct(id) {
-  if (!currentShop) return;
-
-  const latest = readProducts();
-  const product = latest.find(item =>
-    String(item.id) === String(id) && belongsToCurrentShop(item)
-  );
-  if (!product) {
-    showToast("Product nahi mila.");
-    renderProducts();
-    return;
-  }
-
+async function deleteProduct(id) {
+  const product = myProducts.find(item => item.id === id);
+  if (!product) return showToast("Product nahi mila.");
   if (!confirm('Kya "' + (product.name || "product") + '" delete karna hai?')) return;
-
-  const updated = latest.filter(item =>
-    !(String(item.id) === String(id) && belongsToCurrentShop(item))
-  );
-  if (!saveProducts(updated)) return;
-
-  products = updated;
-  if (String(editingProductId) === String(id)) resetProductForm(false);
-  renderProducts();
-  showToast("Product delete ho gaya.");
+  try {
+    await deleteDoc(doc(db, "products", id));
+    if (editingProductId === id) resetProductForm(false);
+    await loadMyProducts();
+    showToast("Product delete ho gaya.");
+  } catch (err) {
+    showToast("Delete nahi hua: " + (err.code || err.message));
+  }
 }
 
 $("searchProducts").addEventListener("input", renderProducts);
 $("filterCategory").addEventListener("change", renderProducts);
 
-try {
-  const savedShop = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-  if (savedShop && savedShop.name && savedShop.id) startSession(savedShop);
-} catch (error) {
-  sessionStorage.removeItem(SESSION_KEY);
-}
+setAuthMode("login");
 </script>
 </body>
 </html>
