@@ -53,6 +53,7 @@
 body{font-family:Inter,sans-serif;background:#f7f8fa;color:#172018}
 .card{background:#fff;border:1px solid #e8ece9;border-radius:18px}
 .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .green{background:#16a34a;color:white}
 .green:hover{background:#15803d}
 .soft{background:#ecfdf3;color:#15803d}
@@ -75,16 +76,15 @@ Kacha Bazar Express
 
 <div class="flex-1 min-w-[220px]">
 <input id="search"
-       oninput="renderProducts()"
        class="w-full border rounded-xl px-4 py-3"
        placeholder="Search fruits, vegetables, milk...">
 </div>
 
-<button onclick="openCart()" class="btn green">
+<button id="openCartBtn" class="btn green">
 🛒 Cart <span id="cartCount">0</span>
 </button>
 
-<button onclick="showOrders()" class="btn soft">
+<button id="ordersBtn" class="btn soft">
 My Orders
 </button>
 
@@ -102,14 +102,14 @@ Shop from local stores in Balurghat and get your groceries delivered.
 </p>
 </div>
 
-<div class="flex gap-2 overflow-auto mb-6">
-<button class="btn green" onclick="setCategory('All')">All</button>
-<button class="btn soft" onclick="setCategory('Fruits')">Fruits</button>
-<button class="btn soft" onclick="setCategory('Vegetables')">Vegetables</button>
-<button class="btn soft" onclick="setCategory('Dairy')">Dairy</button>
-<button class="btn soft" onclick="setCategory('Grocery')">Grocery</button>
-<button class="btn soft" onclick="setCategory('Beverages')">Beverages</button>
-<button class="btn soft" onclick="setCategory('Snacks')">Snacks</button>
+<div id="categoryBar" class="flex gap-2 overflow-auto mb-6">
+<button class="btn green" data-cat="All">All</button>
+<button class="btn soft" data-cat="Fruits">Fruits</button>
+<button class="btn soft" data-cat="Vegetables">Vegetables</button>
+<button class="btn soft" data-cat="Dairy">Dairy</button>
+<button class="btn soft" data-cat="Grocery">Grocery</button>
+<button class="btn soft" data-cat="Beverages">Beverages</button>
+<button class="btn soft" data-cat="Snacks">Snacks</button>
 </div>
 
 <div class="flex justify-between items-center mb-4">
@@ -127,7 +127,7 @@ Shop from local stores in Balurghat and get your groceries delivered.
 
 <div class="flex justify-between items-center mb-5">
 <h2 class="text-2xl font-extrabold">Your Cart</h2>
-<button onclick="closeCart()" class="text-2xl">×</button>
+<button id="closeCartBtn" class="text-2xl">×</button>
 </div>
 
 <div id="cartShop" class="mb-4"></div>
@@ -167,10 +167,10 @@ Shop from local stores in Balurghat and get your groceries delivered.
 <div id="checkoutSummary" class="border rounded-xl p-4 mb-4"></div>
 
 <div class="flex gap-2">
-<button onclick="closeCheckout()" class="btn bg-gray-100 flex-1">
+<button id="closeCheckoutBtn" class="btn bg-gray-100 flex-1">
 Cancel
 </button>
-<button onclick="placeOrder()" class="btn green flex-1">
+<button id="placeOrderBtn" class="btn green flex-1">
 Place Order
 </button>
 </div>
@@ -184,7 +184,7 @@ Place Order
 
 <div class="flex justify-between mb-5">
 <h2 class="text-2xl font-extrabold">My Orders</h2>
-<button onclick="closeOrders()" class="text-2xl">×</button>
+<button id="closeOrdersBtn" class="text-2xl">×</button>
 </div>
 
 <div id="orders"></div>
@@ -192,370 +192,324 @@ Place Order
 </div>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDP_7SwtGtDJcMyu0mK5mjyj_VS8DwzmG8",
+  authDomain: "kachabazarexpress-d9f77.firebaseapp.com",
+  projectId: "kachabazarexpress-d9f77",
+  storageBucket: "kachabazarexpress-d9f77.firebasestorage.app",
+  messagingSenderId: "800680173281",
+  appId: "1:800680173281:web:ffdad50253932a3ed6a1a0"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
 
 const FREE_DELIVERY_LIMIT = 199;
 const DELIVERY_CHARGE = 30;
 const PLATFORM_CHARGE = 30;
 
-const PRODUCTS_KEY = "freshBasketProducts";
 const ORDERS_KEY = "freshBasketOrders";
 const CART_KEY = "freshBasketCart";
+const PLACEHOLDER = "https://placehold.co/500x300/e8f5eb/166534?text=Kacha+Bazar+Express";
 
 let category = "All";
+let products = [];
+let loaded = false;
+let loadError = false;
 
-const defaultProducts = [
-{
-id:"p1",
-name:"Fresh Apple",
-category:"Fruits",
-weight:"1 Kg",
-price:120,
-originalPrice:150,
-shopId:"shop1",
-shopName:"Fresh Mart",
-image:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500"
-},
-{
-id:"p2",
-name:"Banana",
-category:"Fruits",
-weight:"1 Dozen",
-price:60,
-originalPrice:75,
-shopId:"shop1",
-shopName:"Fresh Mart",
-image:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500"
-},
-{
-id:"p3",
-name:"Tomato",
-category:"Vegetables",
-weight:"1 Kg",
-price:50,
-originalPrice:65,
-shopId:"shop2",
-shopName:"Daily Needs Store",
-image:"https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=500"
-},
-{
-id:"p4",
-name:"Potato",
-category:"Vegetables",
-weight:"1 Kg",
-price:40,
-originalPrice:50,
-shopId:"shop2",
-shopName:"Daily Needs Store",
-image:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500"
-},
-{
-id:"p5",
-name:"Milk",
-category:"Dairy",
-weight:"1 Litre",
-price:65,
-originalPrice:70,
-shopId:"shop3",
-shopName:"Green Basket",
-image:"https://images.unsplash.com/photo-1550583724-b2692b85b150?w=500"
-},
-{
-id:"p6",
-name:"Bread",
-category:"Grocery",
-weight:"400 g",
-price:45,
-originalPrice:55,
-shopId:"shop3",
-shopName:"Green Basket",
-image:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500"
-},
-{
-id:"p7",
-name:"Orange Juice",
-category:"Beverages",
-weight:"1 Litre",
-price:110,
-originalPrice:130,
-shopId:"shop4",
-shopName:"City Grocery",
-image:"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=500"
-},
-{
-id:"p8",
-name:"Potato Chips",
-category:"Snacks",
-weight:"100 g",
-price:30,
-originalPrice:40,
-shopId:"shop4",
-shopName:"City Grocery",
-image:"https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=500"
-}
-];
-
-let products = JSON.parse(localStorage.getItem(PRODUCTS_KEY));
-
-if(!Array.isArray(products) || products.length === 0){
-products = defaultProducts;
-localStorage.setItem(PRODUCTS_KEY,JSON.stringify(products));
+function readJSON(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch (e) {
+    return fallback;
+  }
 }
 
-let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+let cart = readJSON(CART_KEY, []);
+if (!Array.isArray(cart)) cart = [];
 
-function saveCart(){
-localStorage.setItem(CART_KEY,JSON.stringify(cart));
-updateCartCount();
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
 
-function setCategory(value){
-category=value;
-renderProducts();
+function safeImg(url) {
+  return (typeof url === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(url)) ? url : PLACEHOLDER;
 }
 
-function renderProducts(){
-
-let search=document.getElementById("search").value.toLowerCase();
-
-let list=products.filter(p=>{
-
-let categoryMatch =
-category==="All" || p.category===category;
-
-let searchMatch =
-p.name.toLowerCase().includes(search) ||
-p.category.toLowerCase().includes(search);
-
-return categoryMatch && searchMatch;
-
-});
-
-document.getElementById("resultCount").innerText =
-list.length+" products";
-
-document.getElementById("products").innerHTML =
-list.map(p=>{
-
-let discount=0;
-
-if(p.originalPrice>p.price){
-discount=Math.round(
-((p.originalPrice-p.price)/p.originalPrice)*100
-);
+function saveCart() {
+  try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+  updateCartCount();
 }
 
-return `
+/* ---------- Products from Firestore ---------- */
+async function loadProducts() {
+  try {
+    const snap = await getDocs(collection(db, "products"));
+    products = snap.docs.map(d => {
+      const x = d.data();
+      return {
+        id: d.id,
+        name: String(x.name || ""),
+        category: String(x.category || "Other"),
+        weight: String(x.weight || x.unit || ""),
+        price: Number(x.price) || 0,
+        originalPrice: Number(x.originalPrice) || 0,
+        stock: Number(x.stock ?? 0),
+        shopId: String(x.shopId || ""),
+        shopName: String(x.shopName || ""),
+        image: x.image || ""
+      };
+    }).filter(p => p.name && p.price > 0 && p.shopId);
+    loaded = true;
+    loadError = false;
+
+    const before = cart.length;
+    cart = cart.filter(i => products.some(p => p.id === i.productId));
+    if (cart.length !== before) saveCart();
+  } catch (e) {
+    loadError = true;
+  }
+  renderProducts();
+  updateCartCount();
+}
+
+function setCategory(value) {
+  category = value;
+  document.querySelectorAll("#categoryBar [data-cat]").forEach(btn => {
+    const active = btn.dataset.cat === value;
+    btn.classList.toggle("green", active);
+    btn.classList.toggle("soft", !active);
+  });
+  renderProducts();
+}
+
+function renderProducts() {
+  const box = $("products");
+
+  if (!loaded) {
+    $("resultCount").textContent = "";
+    box.innerHTML = loadError
+      ? `<div class="col-span-full text-center py-12 text-gray-500">Products load nahi ho paaye. Internet check karke page refresh karein.</div>`
+      : `<div class="col-span-full text-center py-12 text-gray-500">Products load ho rahe hain...</div>`;
+    return;
+  }
+
+  const search = $("search").value.trim().toLowerCase();
+
+  const list = products.filter(p => {
+    const categoryMatch = category === "All" || p.category === category;
+    const searchMatch =
+      p.name.toLowerCase().includes(search) ||
+      p.category.toLowerCase().includes(search);
+    return categoryMatch && searchMatch;
+  });
+
+  $("resultCount").textContent = list.length + " products";
+
+  if (list.length === 0) {
+    box.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Abhi is category me koi product nahi hai. Jald hi local dukaanein judne wali hain.</div>`;
+    return;
+  }
+
+  box.innerHTML = list.map(p => {
+    let discount = 0;
+    if (p.originalPrice > p.price) {
+      discount = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+    }
+    const out = p.stock <= 0;
+
+    return `
 <div class="card product-card overflow-hidden">
 
-<img src="${p.image}"
+<img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}"
      class="w-full h-40 object-cover">
 
 <div class="p-4">
 
 <div class="text-xs text-green-600 font-bold">
-${p.category}
+${esc(p.category)}
 </div>
 
-<h3 class="font-bold mt-1">${p.name}</h3>
+<h3 class="font-bold mt-1">${esc(p.name)}</h3>
 
-<p class="text-gray-500 text-sm">${p.weight}</p>
+<p class="text-gray-500 text-sm">${esc(p.weight)}</p>
 
 <div class="mt-3">
-<span class="font-extrabold text-lg">
-₹${p.price}
-</span>
-
-<span class="text-gray-400 line-through text-sm ml-1">
-₹${p.originalPrice}
-</span>
-
-${discount ?
-`<span class="text-green-600 text-xs font-bold ml-1">
-${discount}% OFF
-</span>`:""}
-
+<span class="font-extrabold text-lg">₹${p.price}</span>
+${p.originalPrice > p.price ? `<span class="text-gray-400 line-through text-sm ml-1">₹${p.originalPrice}</span>` : ""}
+${discount ? `<span class="text-green-600 text-xs font-bold ml-1">${discount}% OFF</span>` : ""}
 </div>
 
 <div class="text-xs text-gray-500 mt-1">
-🏪 ${p.shopName}
+🏪 ${esc(p.shopName)}
 </div>
 
-<button
-onclick="addToCart('${p.id}')"
-class="btn green w-full mt-3">
-Add to Cart
+<button data-add="${esc(p.id)}" class="btn green w-full mt-3" ${out ? "disabled" : ""}>
+${out ? "Out of Stock" : "Add to Cart"}
 </button>
 
 </div>
-</div>
-`;
-
-}).join("");
-
+</div>`;
+  }).join("");
 }
 
-function addToCart(productId){
+/* ---------- Cart ---------- */
+function addToCart(productId) {
+  const product = products.find(p => p.id === productId);
+  if (!product) return;
 
-let product=products.find(p=>p.id===productId);
+  if (product.stock <= 0) {
+    alert("Ye product abhi stock me nahi hai.");
+    return;
+  }
 
-if(!product)return;
+  if (cart.length > 0 && cart[0].shopId !== product.shopId) {
+    const change = confirm(
+      `Your cart contains products from ${cart[0].shopName}.\n\n` +
+      `Kacha Bazar Express allows one shop per cart.\n\n` +
+      `Continue and replace current cart?`
+    );
+    if (!change) return;
+    cart = [];
+  }
 
-if(cart.length>0 && cart[0].shopId!==product.shopId){
+  const item = cart.find(x => x.productId === productId);
 
-let change=confirm(
-`Your cart contains products from ${cart[0].shopName}.\n\n`+
-`Kacha Bazar Express allows one shop per cart.\n\n`+
-`Continue and replace current cart?`
-);
+  if (item) {
+    if (item.qty >= product.stock) {
+      alert("Stock me itni hi quantity available hai.");
+      return;
+    }
+    item.qty++;
+  } else {
+    cart.push({
+      productId: product.id,
+      shopId: product.shopId,
+      shopName: product.shopName,
+      qty: 1
+    });
+  }
 
-if(!change)return;
-
-cart=[];
+  saveCart();
+  openCart();
 }
 
-let item=cart.find(x=>x.productId===productId);
-
-if(item){
-item.qty++;
-}else{
-cart.push({
-productId:product.id,
-shopId:product.shopId,
-shopName:product.shopName,
-qty:1
-});
+function updateCartCount() {
+  $("cartCount").textContent = cart.reduce((sum, x) => sum + x.qty, 0);
 }
 
-saveCart();
-openCart();
-
+function openCart() {
+  $("cartModal").classList.remove("hidden");
+  renderCart();
 }
 
-function updateCartCount(){
-
-document.getElementById("cartCount").innerText =
-cart.reduce((sum,x)=>sum+x.qty,0);
-
+function closeCart() {
+  $("cartModal").classList.add("hidden");
 }
 
-function openCart(){
+function changeQty(productId, change) {
+  const item = cart.find(x => x.productId === productId);
+  if (!item) return;
+  const product = products.find(p => p.id === productId);
 
-document.getElementById("cartModal").classList.remove("hidden");
+  if (change > 0 && product && item.qty >= product.stock) {
+    alert("Stock me itni hi quantity available hai.");
+    return;
+  }
 
-renderCart();
+  item.qty += change;
 
+  if (item.qty <= 0) {
+    cart = cart.filter(x => x.productId !== productId);
+  }
+
+  saveCart();
+  renderCart();
 }
 
-function closeCart(){
-
-document.getElementById("cartModal").classList.add("hidden");
-
+function removeItem(productId) {
+  cart = cart.filter(x => x.productId !== productId);
+  saveCart();
+  renderCart();
 }
 
-function changeQty(productId,change){
-
-let item=cart.find(x=>x.productId===productId);
-
-if(!item)return;
-
-item.qty+=change;
-
-if(item.qty<=0){
-cart=cart.filter(x=>x.productId!==productId);
+function calcTotals() {
+  let subtotal = 0;
+  cart.forEach(item => {
+    const p = products.find(x => x.id === item.productId);
+    if (p) subtotal += p.price * item.qty;
+  });
+  const delivery = subtotal >= FREE_DELIVERY_LIMIT ? 0 : DELIVERY_CHARGE;
+  const total = subtotal + delivery + PLATFORM_CHARGE;
+  return { subtotal, delivery, total };
 }
 
-saveCart();
-renderCart();
+function renderCart() {
+  const cartItems = $("cartItems");
+  const summary = $("cartSummary");
 
-}
-
-function removeItem(productId){
-
-cart=cart.filter(x=>x.productId!==productId);
-
-saveCart();
-renderCart();
-
-}
-
-function renderCart(){
-
-let cartItems=document.getElementById("cartItems");
-let summary=document.getElementById("cartSummary");
-
-if(cart.length===0){
-
-document.getElementById("cartShop").innerHTML="";
-cartItems.innerHTML=`
+  if (cart.length === 0) {
+    $("cartShop").innerHTML = "";
+    cartItems.innerHTML = `
 <div class="text-center py-12 text-gray-500">
 <div class="text-5xl mb-3">🛒</div>
 Your cart is empty
 </div>`;
-summary.innerHTML="";
-return;
+    summary.innerHTML = "";
+    return;
+  }
 
-}
-
-document.getElementById("cartShop").innerHTML=`
+  $("cartShop").innerHTML = `
 <div class="bg-green-50 p-3 rounded-xl">
-<b>Shop:</b> ${cart[0].shopName}
-</div>
-`;
+<b>Shop:</b> ${esc(cart[0].shopName)}
+</div>`;
 
-let subtotal=0;
+  cartItems.innerHTML = cart.map(item => {
+    const p = products.find(x => x.id === item.productId);
+    if (!p) return "";
 
-cartItems.innerHTML=cart.map(item=>{
-
-let p=products.find(x=>x.id===item.productId);
-
-if(!p)return "";
-
-subtotal+=p.price*item.qty;
-
-return `
+    return `
 <div class="flex gap-3 border-b py-4">
 
-<img src="${p.image}"
+<img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}"
 class="w-16 h-16 rounded-xl object-cover">
 
 <div class="flex-1">
 
-<div class="font-bold">${p.name}</div>
-<div class="text-sm text-gray-500">${p.weight}</div>
-<div class="font-bold mt-1">₹${p.price*item.qty}</div>
+<div class="font-bold">${esc(p.name)}</div>
+<div class="text-sm text-gray-500">${esc(p.weight)}</div>
+<div class="font-bold mt-1">₹${p.price * item.qty}</div>
 
 <div class="flex items-center gap-2 mt-2">
 
-<button onclick="changeQty('${p.id}',-1)"
-class="bg-gray-100 px-3 py-1 rounded-lg">−</button>
+<button data-minus="${esc(p.id)}" class="bg-gray-100 px-3 py-1 rounded-lg">−</button>
 
 <span>${item.qty}</span>
 
-<button onclick="changeQty('${p.id}',1)"
-class="bg-gray-100 px-3 py-1 rounded-lg">+</button>
+<button data-plus="${esc(p.id)}" class="bg-gray-100 px-3 py-1 rounded-lg">+</button>
 
-<button onclick="removeItem('${p.id}')"
-class="text-red-500 text-sm ml-2">
+<button data-remove="${esc(p.id)}" class="text-red-500 text-sm ml-2">
 Remove
 </button>
 
 </div>
 
 </div>
-</div>
-`;
+</div>`;
+  }).join("");
 
-}).join("");
+  const { subtotal, delivery, total } = calcTotals();
 
-let delivery =
-subtotal>=FREE_DELIVERY_LIMIT ? 0 : DELIVERY_CHARGE;
-
-let total =
-subtotal+delivery+PLATFORM_CHARGE;
-
-summary.innerHTML=`
-
+  summary.innerHTML = `
 <div class="space-y-2 text-sm">
 
 <div class="flex justify-between">
@@ -565,7 +519,7 @@ summary.innerHTML=`
 
 <div class="flex justify-between">
 <span>Delivery</span>
-<b>${delivery===0?"FREE":"₹"+delivery}</b>
+<b>${delivery === 0 ? "FREE" : "₹" + delivery}</b>
 </div>
 
 <div class="flex justify-between">
@@ -585,39 +539,23 @@ summary.innerHTML=`
 <span>₹${total}</span>
 </div>
 
-<button onclick="openCheckout()"
-class="btn green w-full mt-4">
+<button id="checkoutBtn" class="btn green w-full mt-4">
 Proceed to Checkout
 </button>
 
-</div>
-`;
-
+</div>`;
 }
 
-function openCheckout(){
+/* ---------- Checkout (orders abhi browser me; Phase 2 me Firestore) ---------- */
+function openCheckout() {
+  if (cart.length === 0) return;
+  const { subtotal, delivery, total } = calcTotals();
 
-if(cart.length===0)return;
-
-let subtotal=0;
-
-cart.forEach(item=>{
-let p=products.find(x=>x.id===item.productId);
-if(p)subtotal+=p.price*item.qty;
-});
-
-let delivery=
-subtotal>=FREE_DELIVERY_LIMIT?0:DELIVERY_CHARGE;
-
-let total=
-subtotal+delivery+PLATFORM_CHARGE;
-
-document.getElementById("checkoutSummary").innerHTML=`
-
+  $("checkoutSummary").innerHTML = `
 <div class="space-y-2">
 
 <div class="font-bold mb-3">
-🏪 ${cart[0].shopName}
+🏪 ${esc(cart[0].shopName)}
 </div>
 
 <div class="flex justify-between">
@@ -627,7 +565,7 @@ document.getElementById("checkoutSummary").innerHTML=`
 
 <div class="flex justify-between">
 <span>Delivery</span>
-<b>${delivery===0?"FREE":"₹"+delivery}</b>
+<b>${delivery === 0 ? "FREE" : "₹" + delivery}</b>
 </div>
 
 <div class="flex justify-between">
@@ -647,168 +585,171 @@ document.getElementById("checkoutSummary").innerHTML=`
 <span>₹${total}</span>
 </div>
 
-</div>
-`;
+</div>`;
 
-document.getElementById("checkoutModal")
-.classList.remove("hidden");
-
+  $("checkoutModal").classList.remove("hidden");
 }
 
-function closeCheckout(){
-document.getElementById("checkoutModal").classList.add("hidden");
+function closeCheckout() {
+  $("checkoutModal").classList.add("hidden");
 }
 
-function placeOrder(){
+function placeOrder() {
+  const name = $("customerName").value.trim();
+  const phone = $("customerPhone").value.trim();
+  const address = $("customerAddress").value.trim();
+  const payment = $("paymentMethod").value;
 
-let name=document.getElementById("customerName").value.trim();
-let phone=document.getElementById("customerPhone").value.trim();
-let address=document.getElementById("customerAddress").value.trim();
-let payment=document.getElementById("paymentMethod").value;
+  if (!/^[A-Za-z ]{3,}$/.test(name)) {
+    alert("Please enter a valid full name.");
+    return;
+  }
+  if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    alert("Please enter a valid 10 digit mobile number.");
+    return;
+  }
+  if (address.length < 10) {
+    alert("Please enter complete delivery address.");
+    return;
+  }
 
-if(!/^[A-Za-z ]{3,}$/.test(name)){
-alert("Please enter a valid full name.");
-return;
+  const items = [];
+  cart.forEach(item => {
+    const p = products.find(x => x.id === item.productId);
+    if (!p) return;
+    items.push({
+      productId: p.id,
+      name: p.name,
+      qty: item.qty,
+      price: p.price,
+      shopId: p.shopId,
+      shopName: p.shopName
+    });
+  });
+
+  if (items.length === 0) {
+    alert("Cart me koi valid product nahi hai.");
+    return;
+  }
+
+  const { subtotal, delivery, total } = calcTotals();
+  const orders = readJSON(ORDERS_KEY, []);
+
+  const order = {
+    id: "KB" + Date.now(),
+    date: new Date().toLocaleString(),
+    customerName: name,
+    customerPhone: phone,
+    address: address,
+    shopId: cart[0].shopId,
+    shopName: cart[0].shopName,
+    items: items,
+    subtotal: subtotal,
+    delivery: delivery,
+    taxes: 0,
+    platformCharge: PLATFORM_CHARGE,
+    total: total,
+    paymentMethod: payment,
+    status: "Order Placed",
+    cashCollected: payment === "COD" ? false : true
+  };
+
+  orders.unshift(order);
+  try { localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); } catch (e) {}
+
+  cart = [];
+  saveCart();
+
+  closeCheckout();
+  closeCart();
+
+  alert(
+    "Order placed successfully!\n\n" +
+    "Order ID: " + order.id +
+    "\nTotal: ₹" + total
+  );
 }
 
-if(!/^[6-9][0-9]{9}$/.test(phone)){
-alert("Please enter a valid 10 digit mobile number.");
-return;
-}
+function showOrders() {
+  const orders = readJSON(ORDERS_KEY, []);
 
-if(address.length<10){
-alert("Please enter complete delivery address.");
-return;
-}
-
-let subtotal=0;
-
-let items=cart.map(item=>{
-
-let p=products.find(x=>x.id===item.productId);
-
-subtotal+=p.price*item.qty;
-
-return {
-productId:p.id,
-name:p.name,
-qty:item.qty,
-price:p.price,
-shopId:p.shopId,
-shopName:p.shopName
-};
-
-});
-
-let delivery=
-subtotal>=FREE_DELIVERY_LIMIT?0:DELIVERY_CHARGE;
-
-let total=
-subtotal+delivery+PLATFORM_CHARGE;
-
-let orders=
-JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-
-let order={
-id:"FB"+Date.now(),
-date:new Date().toLocaleString(),
-customerName:name,
-customerPhone:phone,
-address:address,
-shopId:cart[0].shopId,
-shopName:cart[0].shopName,
-items:items,
-subtotal:subtotal,
-delivery:delivery,
-taxes:0,
-platformCharge:PLATFORM_CHARGE,
-total:total,
-paymentMethod:payment,
-status:"Order Placed",
-cashCollected:payment==="COD"?false:true
-};
-
-orders.unshift(order);
-
-localStorage.setItem(
-ORDERS_KEY,
-JSON.stringify(orders)
-);
-
-cart=[];
-saveCart();
-
-closeCheckout();
-closeCart();
-
-alert(
-"Order placed successfully!\n\n"+
-"Order ID: "+order.id+
-"\nTotal: ₹"+total
-);
-
-}
-
-function showOrders(){
-
-let orders=
-JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-
-document.getElementById("orders").innerHTML=
-orders.length===0
-?
-`<div class="text-center py-10 text-gray-500">
-No orders yet.
-</div>`
-:
-orders.map(o=>`
-
+  $("orders").innerHTML = orders.length === 0
+    ? `<div class="text-center py-10 text-gray-500">No orders yet.</div>`
+    : orders.map(o => `
 <div class="border rounded-2xl p-4 mb-4">
 
 <div class="flex justify-between">
 <div>
-<b>${o.id}</b>
-<div class="text-sm text-gray-500">${o.date}</div>
+<b>${esc(o.id)}</b>
+<div class="text-sm text-gray-500">${esc(o.date)}</div>
 </div>
 
 <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
-${o.status}
+${esc(o.status)}
 </span>
 </div>
 
 <div class="mt-3">
-<b>${o.shopName}</b>
+<b>${esc(o.shopName)}</b>
 </div>
 
 <div class="text-sm text-gray-600 mt-2">
-${o.items.map(i=>`${i.name} × ${i.qty}`).join("<br>")}
+${(o.items || []).map(i => esc(i.name) + " × " + esc(i.qty)).join("<br>")}
 </div>
 
 <div class="flex justify-between mt-4 font-extrabold">
 <span>Total</span>
-<span>₹${o.total}</span>
+<span>₹${esc(o.total)}</span>
 </div>
 
 <div class="text-sm mt-2">
-Payment: ${o.paymentMethod}
+Payment: ${esc(o.paymentMethod)}
 </div>
 
-</div>
+</div>`).join("");
 
-`).join("");
-
-document.getElementById("ordersModal")
-.classList.remove("hidden");
-
+  $("ordersModal").classList.remove("hidden");
 }
 
-function closeOrders(){
-document.getElementById("ordersModal").classList.add("hidden");
+function closeOrders() {
+  $("ordersModal").classList.add("hidden");
 }
+
+/* ---------- Events ---------- */
+$("search").addEventListener("input", renderProducts);
+$("openCartBtn").addEventListener("click", openCart);
+$("closeCartBtn").addEventListener("click", closeCart);
+$("ordersBtn").addEventListener("click", showOrders);
+$("closeOrdersBtn").addEventListener("click", closeOrders);
+$("closeCheckoutBtn").addEventListener("click", closeCheckout);
+$("placeOrderBtn").addEventListener("click", placeOrder);
+
+$("categoryBar").addEventListener("click", e => {
+  const btn = e.target.closest("[data-cat]");
+  if (btn) setCategory(btn.dataset.cat);
+});
+
+$("products").addEventListener("click", e => {
+  const btn = e.target.closest("[data-add]");
+  if (btn) addToCart(btn.dataset.add);
+});
+
+$("cartItems").addEventListener("click", e => {
+  const minus = e.target.closest("[data-minus]");
+  const plus = e.target.closest("[data-plus]");
+  const remove = e.target.closest("[data-remove]");
+  if (minus) changeQty(minus.dataset.minus, -1);
+  else if (plus) changeQty(plus.dataset.plus, 1);
+  else if (remove) removeItem(remove.dataset.remove);
+});
+
+$("cartSummary").addEventListener("click", e => {
+  if (e.target.closest("#checkoutBtn")) openCheckout();
+});
 
 renderProducts();
 updateCartCount();
-
+loadProducts();
 </script>
 
 </body>
