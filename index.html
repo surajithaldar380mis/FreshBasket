@@ -7,7 +7,7 @@
     <!-- Primary SEO -->
     <title>Kacha Bazar Express - Online Grocery Delivery in Balurghat, West Bengal</title>
 
-    <meta name="description" content="Order fresh fruits, vegetables, dairy products, snacks and daily grocery essentials from local shops in Balurghat, West Bengal with Kacha Bazar Express.">
+    <meta name="description" content="Order fresh fruits, vegetables, dairy products, snacks and daily grocery essentials from local shops in Balurghat, West Bengal with Kacha Bazar Express. Local shops can join and get online orders.">
 
     <meta name="robots" content="index, follow">
     <meta name="author" content="Kacha Bazar Express">
@@ -97,6 +97,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 15px;
+            flex-wrap: wrap;
             border-bottom: 1px solid #e5e7eb;
         }
 
@@ -106,6 +107,12 @@
             font-weight: 800;
         }
 
+        .nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         .shop-link {
             background: #16a34a;
             color: white;
@@ -113,6 +120,18 @@
             border-radius: 10px;
             text-decoration: none;
             font-weight: bold;
+            display: inline-block;
+        }
+
+        .outline-link {
+            background: white;
+            color: #15803d;
+            border: 2px solid #16a34a;
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
         }
 
         main {
@@ -142,9 +161,34 @@
         }
 
         .hero .shop-link {
-            display: inline-block;
             background: white;
             color: #15803d;
+        }
+
+        .roles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 28px;
+        }
+
+        .role {
+            background: white;
+            padding: 26px;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .role h2 {
+            font-size: 21px;
+            margin: 0 0 10px;
+        }
+
+        .role p {
+            color: #59645c;
+            line-height: 1.6;
+            margin: 0 0 18px;
         }
 
         .features {
@@ -177,6 +221,11 @@
             color: #647067;
         }
 
+        footer a {
+            color: #15803d;
+            font-weight: bold;
+        }
+
         @media (max-width: 500px) {
             header {
                 padding: 15px;
@@ -186,7 +235,8 @@
                 font-size: 22px;
             }
 
-            .shop-link {
+            .shop-link,
+            .outline-link {
                 padding: 10px 13px;
                 font-size: 14px;
             }
@@ -203,9 +253,10 @@
     <header>
         <div class="logo">Kacha Bazar Express</div>
 
-        <a class="shop-link" href="./customer.html">
-            Shop Now
-        </a>
+        <nav class="nav" aria-label="Main">
+            <a class="outline-link" href="./shop.html">Shop Owner Login</a>
+            <a class="shop-link" href="./customer.html">Shop Now</a>
+        </nav>
     </header>
 
     <main>
@@ -224,6 +275,28 @@
             <a class="shop-link" href="./customer.html">
                 Explore Groceries →
             </a>
+
+        </section>
+
+        <section class="roles" aria-label="Customer and shop owner">
+
+            <article class="role">
+                <h2>🛒 Customer</h2>
+                <p>
+                    Order groceries from local shops in Balurghat.
+                    No login needed. Pay cash on delivery.
+                </p>
+                <a class="shop-link" href="./customer.html">Shop Now</a>
+            </article>
+
+            <article class="role">
+                <h2>🏪 Shop Owner</h2>
+                <p>
+                    Own a shop in Balurghat? Register your shop, add your
+                    products and get online orders.
+                </p>
+                <a class="outline-link" href="./shop.html">Login / Register Your Shop</a>
+            </article>
 
         </section>
 
@@ -261,6 +334,8 @@
         <p>
             Kacha Bazar Express - Online Grocery Delivery in Balurghat, West Bengal
         </p>
+
+        <p><a href="./shop.html">Shop Owner Login</a></p>
 
         <p>© 2026 Kacha Bazar Express. All rights reserved.</p>
     </footer>
