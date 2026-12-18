@@ -937,4 +937,67 @@ function renderProducts() {
 
     if (product.description) {
       const desc = document.createElement("p");
-      desc.className =
+      desc.className = "muted";
+      desc.textContent = product.description;
+      body.append(desc);
+    }
+
+    body.append(actions);
+    card.append(image, body);
+    list.append(card);
+  });
+}
+
+function editProduct(id) {
+  const product = myProducts.find(item => item.id === id);
+  if (!product) return showToast("Product nahi mila.");
+
+  editingProductId = product.id;
+  $("productName").value = product.name || "";
+  $("productPrice").value = product.price ?? "";
+  $("productOriginalPrice").value = Number(product.originalPrice) > 0 ? product.originalPrice : "";
+  $("productCategory").value = product.category || "Other";
+  $("productStock").value = Number(product.stock ?? 0);
+  $("productUnit").value = product.weight || "1 piece";
+  $("productDescription").value = product.description || "";
+
+  selectedImageData = "";
+  existingImageData = product.image || "";
+  $("productImage").value = "";
+
+  const preview = $("productImagePreview");
+  if (existingImageData) {
+    preview.src = safeImg(existingImageData);
+    preview.classList.remove("hidden");
+  } else {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+
+  $("formTitle").textContent = "✏️ Edit Product";
+  $("saveProductBtn").textContent = "Update Product";
+  $("cancelEditBtn").classList.remove("hidden");
+  $("productFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function deleteProduct(id) {
+  const product = myProducts.find(item => item.id === id);
+  if (!product) return showToast("Product nahi mila.");
+  if (!confirm('Kya "' + (product.name || "product") + '" delete karna hai?')) return;
+  try {
+    await deleteDoc(doc(db, "products", id));
+    if (editingProductId === id) resetProductForm(false);
+    await loadMyProducts();
+    showToast("Product delete ho gaya.");
+  } catch (err) {
+    showToast("Delete nahi hua: " + (err.code || err.message));
+  }
+}
+
+$("searchProducts").addEventListener("input", renderProducts);
+$("filterCategory").addEventListener("change", renderProducts);
+
+setAuthMode("login");
+</script>
+</body>
+</html>
