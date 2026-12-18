@@ -78,6 +78,8 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .order-ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .order-ctrl select{width:auto;min-width:170px}
 .order a{color:#15803d;font-weight:bold}
+.open-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.open-box p{margin:0;font-size:15px;line-height:1.6}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:99;max-width:90%}
 footer{text-align:center;color:#647067;font-size:12px;padding:25px}
 #productImagePreview{width:150px;height:120px;object-fit:cover;border-radius:10px;margin-top:10px;border:1px solid #ddd}
@@ -165,6 +167,15 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
       <div class="actions" style="margin-top:10px">
         <button id="refreshStatusBtn" class="btn light" type="button">Status dobara check karein</button>
       </div>
+    </div>
+
+    <div id="openCard" class="card hidden">
+      <h2>🏪 Dukaan ka status</h2>
+      <div class="open-box">
+        <p id="openStatusText"></p>
+        <button id="toggleOpenBtn" class="btn red" type="button">Dukaan Band Karein</button>
+      </div>
+      <p class="muted" style="margin-top:10px">Dukaan band karne par customer ko aapke products dikhenge, par wo order nahi kar payenge. Dukaan band karna na bhoolein, aur subah khulte hi wapas "Khuli" karein.</p>
     </div>
 
     <div class="stats">
@@ -396,6 +407,7 @@ $("authForm").addEventListener("submit", async event => {
         name: name,
         city: city,
         approved: false,
+        isOpen: true,
         createdAt: serverTimestamp()
       });
       suppressAuth = false;
@@ -461,6 +473,38 @@ function showLogin() {
   resetProductForm(false);
 }
 
+/* ---------- Dukaan khuli / band ---------- */
+function shopIsOpen() {
+  return !currentShop || currentShop.isOpen !== false;
+}
+
+function renderOpenStatus() {
+  const open = shopIsOpen();
+  $("openStatusText").textContent = open
+    ? "🟢 Aapki dukaan abhi KHULI hai. Customer order kar sakte hain."
+    : "🔴 Aapki dukaan abhi BAND hai. Customer ko products dikhenge, par order nahi kar payenge.";
+  const btn = $("toggleOpenBtn");
+  btn.textContent = open ? "Dukaan Band Karein" : "Dukaan Khuli Karein";
+  btn.className = "btn " + (open ? "red" : "green");
+}
+
+$("toggleOpenBtn").addEventListener("click", async () => {
+  if (!currentUser || !currentShop) return;
+  const next = !shopIsOpen();
+  const btn = $("toggleOpenBtn");
+  btn.disabled = true;
+  try {
+    await updateDoc(doc(db, "shops", currentUser.uid), { isOpen: next });
+    currentShop.isOpen = next;
+    renderOpenStatus();
+    showToast(next ? "Dukaan khuli ho gayi. Customer ab order kar sakte hain." : "Dukaan band ho gayi. Customer order nahi kar payenge.");
+  } catch (err) {
+    showToast("Status badla nahi: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 async function loadShopStatus(user) {
   const snap = await getDoc(doc(db, "shops", user.uid));
   shopDocExists = snap.exists();
@@ -475,8 +519,10 @@ async function loadShopStatus(user) {
   $("currentShopCity").textContent = hasCity ? currentShop.city : "Abhi chuna nahi gaya";
   $("cityCard").classList.toggle("hidden", hasCity);
   $("pendingNotice").classList.toggle("hidden", approved);
+  $("openCard").classList.toggle("hidden", !ready);
   $("productFormCard").classList.toggle("hidden", !ready);
   $("ordersCard").classList.toggle("hidden", !ready);
+  renderOpenStatus();
 
   if (ready) startOrders(); else stopOrders();
 }
@@ -519,6 +565,7 @@ $("saveCityBtn").addEventListener("click", async () => {
         name: currentShop.name || "Shop",
         city: city,
         approved: false,
+        isOpen: true,
         createdAt: serverTimestamp()
       });
     }
