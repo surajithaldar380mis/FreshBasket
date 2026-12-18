@@ -74,6 +74,8 @@ input:focus,select:focus{border-color:#16a34a!important;box-shadow:0 0 0 3px #dc
 Kacha Bazar Express
 </div>
 
+<select id="citySelect" class="border rounded-xl px-3 py-3 font-bold text-green-700 bg-white" aria-label="Shehar chunein"></select>
+
 <div class="flex-1 min-w-[220px]">
 <input id="search"
        class="w-full border rounded-xl px-4 py-3"
@@ -99,7 +101,7 @@ My Orders
 <h1 class="text-3xl md:text-5xl font-extrabold">
 Fresh Groceries. Better Prices.
 </h1>
-<p class="mt-3 text-green-50">
+<p id="heroText" class="mt-3 text-green-50">
 Shop from local stores in Balurghat and get your groceries delivered.
 </p>
 </div>
@@ -201,7 +203,7 @@ Place Order
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, getDocs, getDoc, doc, addDoc, serverTimestamp
+  getFirestore, collection, getDocs, getDoc, doc, addDoc, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -212,6 +214,9 @@ const firebaseConfig = {
   messagingSenderId: "800680173281",
   appId: "1:800680173281:web:ffdad50253932a3ed6a1a0"
 };
+
+/* Shehar ki list. Naya shehar jodne par yahan, shop.html me aur Firestore rules me, teeno jagah naam jodein. */
+const CITIES = ["Balurghat", "Gangarampur", "Buniadpur", "Kushmandi", "Tapan", "Hili"];
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -224,6 +229,7 @@ const PLATFORM_CHARGE = 30;
 
 const ORDER_IDS_KEY = "kbeOrderIds";
 const CART_KEY = "freshBasketCart";
+const CITY_KEY = "kbeCity";
 const PLACEHOLDER = "https://placehold.co/500x300/e8f5eb/166534?text=Kacha+Bazar+Express";
 
 let category = "All";
@@ -231,6 +237,8 @@ let products = [];
 let loaded = false;
 let loadError = false;
 let placing = false;
+let loadToken = 0;
+let currentCity = "";
 
 function readJSON(key, fallback) {
   try {
@@ -270,14 +278,69 @@ function mapProduct(id, x) {
     stock: Number(x.stock ?? 0),
     shopId: String(x.shopId || ""),
     shopName: String(x.shopName || ""),
+    city: String(x.city || ""),
     image: x.image || ""
   };
 }
 
-/* ---------- Products from Firestore ---------- */
+/* ---------- Shehar ---------- */
+function setupCitySelect() {
+  const select = $("citySelect");
+  select.replaceChildren();
+
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = "📍 Shehar chunein";
+  select.append(first);
+
+  CITIES.forEach(city => {
+    const opt = document.createElement("option");
+    opt.value = city;
+    opt.textContent = "📍 " + city;
+    select.append(opt);
+  });
+
+  let saved = "";
+  try { saved = localStorage.getItem(CITY_KEY) || ""; } catch (e) {}
+  if (CITIES.includes(saved)) {
+    currentCity = saved;
+  } else if (CITIES.length === 1) {
+    currentCity = CITIES[0];
+  } else {
+    currentCity = "";
+  }
+  select.value = currentCity;
+  updateHero();
+}
+
+function updateHero() {
+  $("heroText").textContent = currentCity
+    ? "Shop from local stores in " + currentCity + " and get your groceries delivered."
+    : "Apna shehar chunein aur wahan ki local dukaanon se groceries mangwayein.";
+}
+
+/* ---------- Products from Firestore (sirf chune hue shehar ke) ---------- */
 async function loadProducts() {
+  const token = ++loadToken;
+
+  if (!currentCity) {
+    products = [];
+    loaded = true;
+    loadError = false;
+    renderProducts();
+    updateCartCount();
+    return;
+  }
+
+  loaded = false;
+  loadError = false;
+  renderProducts();
+
   try {
-    const snap = await getDocs(collection(db, "products"));
+    const q = query(collection(db, "products"), where("city", "==", currentCity));
+    const snap = await getDocs(q);
+    if (token !== loadToken) return;
+
     products = snap.docs.map(d => mapProduct(d.id, d.data()))
       .filter(p => p.name && p.price > 0 && p.shopId);
     loaded = true;
@@ -287,6 +350,7 @@ async function loadProducts() {
     cart = cart.filter(i => products.some(p => p.id === i.productId));
     if (cart.length !== before) saveCart();
   } catch (e) {
+    if (token !== loadToken) return;
     loadError = true;
   }
   renderProducts();
@@ -305,6 +369,12 @@ function setCategory(value) {
 
 function renderProducts() {
   const box = $("products");
+
+  if (!currentCity) {
+    $("resultCount").textContent = "";
+    box.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Pehle upar se apna shehar chunein.</div>`;
+    return;
+  }
 
   if (!loaded) {
     $("resultCount").textContent = "";
@@ -327,7 +397,7 @@ function renderProducts() {
   $("resultCount").textContent = list.length + " products";
 
   if (list.length === 0) {
-    box.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Abhi is category me koi product nahi hai. Jald hi local dukaanein judne wali hain.</div>`;
+    box.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Abhi ${esc(currentCity)} me is category me koi product nahi hai. Jald hi local dukaanein judne wali hain.</div>`;
     return;
   }
 
@@ -565,7 +635,7 @@ function openCheckout() {
 <div class="space-y-2">
 
 <div class="font-bold mb-3">
-🏪 ${esc(cart[0].shopName)}
+🏪 ${esc(cart[0].shopName)} · 📍 ${esc(currentCity)}
 </div>
 
 <div class="flex justify-between">
@@ -626,6 +696,10 @@ async function placeOrder() {
     alert("Cart khaali hai.");
     return;
   }
+  if (!currentCity) {
+    alert("Pehle apna shehar chunein.");
+    return;
+  }
 
   placing = true;
   const btn = $("placeOrderBtn");
@@ -633,10 +707,11 @@ async function placeOrder() {
   btn.textContent = "Placing...";
 
   try {
-    // Taaza price aur stock Firestore se dobara check karo
+    // Taaza price, stock aur shehar Firestore se dobara check karo
     const shopId = cart[0].shopId;
     const items = [];
     let subtotal = 0;
+    let orderCity = "";
 
     for (const line of cart) {
       const snap = await getDoc(doc(db, "products", line.productId));
@@ -647,9 +722,13 @@ async function placeOrder() {
       if (fresh.shopId !== shopId) {
         throw new Error("Cart me alag dukaan ka product mila. Cart saaf karke dobara try karein.");
       }
+      if (fresh.city !== currentCity) {
+        throw new Error("Ye product aapke chune hue shehar ka nahi hai. Cart saaf karke dobara try karein.");
+      }
       if (fresh.stock < line.qty) {
         throw new Error('"' + fresh.name + '" ka stock kam hai (sirf ' + fresh.stock + ' bacha hai).');
       }
+      orderCity = fresh.city;
       items.push({
         productId: fresh.id,
         name: fresh.name,
@@ -664,6 +743,7 @@ async function placeOrder() {
     const ref = await addDoc(collection(db, "orders"), {
       shopId: shopId,
       shopName: cart[0].shopName,
+      city: orderCity,
       customerName: name,
       customerPhone: phone,
       address: address,
@@ -766,7 +846,7 @@ ${esc(o.status)}
 <div class="text-sm text-green-700 mt-2">${esc(STATUS_TEXT[o.status] || "")}</div>
 
 <div class="mt-3">
-<b>${esc(o.shopName)}</b>
+<b>${esc(o.shopName)}</b>${o.city ? " · 📍 " + esc(o.city) : ""}
 </div>
 
 <div class="text-sm text-gray-600 mt-2">
@@ -799,6 +879,23 @@ $("closeOrdersBtn").addEventListener("click", closeOrders);
 $("closeCheckoutBtn").addEventListener("click", closeCheckout);
 $("placeOrderBtn").addEventListener("click", placeOrder);
 
+$("citySelect").addEventListener("change", ev => {
+  const next = ev.target.value;
+  if (next === currentCity) return;
+
+  if (cart.length > 0 && !confirm("Shehar badalne par aapka cart khaali ho jayega. Aage badhein?")) {
+    ev.target.value = currentCity;
+    return;
+  }
+
+  cart = [];
+  saveCart();
+  currentCity = next;
+  try { localStorage.setItem(CITY_KEY, next); } catch (err) {}
+  updateHero();
+  loadProducts();
+});
+
 $("categoryBar").addEventListener("click", e => {
   const btn = e.target.closest("[data-cat]");
   if (btn) setCategory(btn.dataset.cat);
@@ -822,6 +919,7 @@ $("cartSummary").addEventListener("click", e => {
   if (e.target.closest("#checkoutBtn")) openCheckout();
 });
 
+setupCitySelect();
 renderProducts();
 updateCartCount();
 loadProducts();
