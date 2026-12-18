@@ -117,6 +117,11 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
         <label for="shopNameInput">Shop Name *</label>
         <input id="shopNameInput" maxlength="80" placeholder="Example: Fresh Mart">
       </div>
+      <div id="shopCityWrap" class="full hidden">
+        <label for="shopCityInput">Shehar (City) *</label>
+        <select id="shopCityInput"></select>
+        <p class="muted">Ek dukaan sirf ek shehar me bech sakti hai. Chunne ke baad shehar badla nahi ja sakta.</p>
+      </div>
       <div class="full">
         <label for="emailInput">Email *</label>
         <input id="emailInput" type="email" required autocomplete="email" placeholder="shop@example.com">
@@ -139,6 +144,20 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
       <h1>Shop Dashboard</h1>
       <p class="muted">Welcome, <strong id="currentShopName"></strong></p>
       <p class="muted">Email: <strong id="currentShopEmail"></strong></p>
+      <p class="muted">Shehar: <strong id="currentShopCity">-</strong></p>
+    </div>
+
+    <div id="cityCard" class="card hidden">
+      <h2>📍 Apna shehar chunein</h2>
+      <p class="muted">Aapki dukaan sirf ek shehar me bik sakti hai, aur sirf usi shehar ke customers ko dikhegi. <strong>Ye ek baar chunne ke baad badla nahi ja sakta.</strong></p>
+      <div class="form-grid">
+        <div class="full">
+          <select id="citySetupInput"></select>
+        </div>
+        <div class="full">
+          <button id="saveCityBtn" class="btn green" type="button">Shehar Save Karein</button>
+        </div>
+      </div>
     </div>
 
     <div id="pendingNotice" class="notice warn hidden">
@@ -266,6 +285,9 @@ const firebaseConfig = {
   appId: "1:800680173281:web:ffdad50253932a3ed6a1a0"
 };
 
+/* Shehar ki list. Naya shehar jodne par yahan, customer.html me aur Firestore rules me, teeno jagah naam jodein. */
+const CITIES = ["Balurghat", "Gangarampur", "Buniadpur", "Kushmandi", "Tapan", "Hili"];
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -276,6 +298,7 @@ const STATUSES = ["Order Placed", "Confirmed", "Packed", "Out for Delivery", "De
 
 let currentUser = null;
 let currentShop = null;
+let shopDocExists = false;
 let myProducts = [];
 let myOrders = [];
 let editingProductId = null;
@@ -297,6 +320,22 @@ function showToast(message) {
 function safeImg(url) {
   return (typeof url === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(url)) ? url : PLACEHOLDER;
 }
+
+function fillCitySelect(select, placeholder) {
+  select.replaceChildren();
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = placeholder;
+  select.append(first);
+  CITIES.forEach(city => {
+    const opt = document.createElement("option");
+    opt.value = city;
+    opt.textContent = city;
+    select.append(opt);
+  });
+}
+fillCitySelect($("shopCityInput"), "-- Shehar chunein --");
+fillCitySelect($("citySetupInput"), "-- Shehar chunein --");
 
 function authErrorMessage(err) {
   const code = err && err.code ? err.code : "";
@@ -321,9 +360,10 @@ function setAuthMode(mode) {
   $("tabLogin").classList.toggle("active", !signup);
   $("tabSignup").classList.toggle("active", signup);
   $("shopNameWrap").classList.toggle("hidden", !signup);
+  $("shopCityWrap").classList.toggle("hidden", !signup);
   $("authTitle").textContent = signup ? "Nayi Shop Banayein" : "Shop Login";
   $("authHelp").textContent = signup
-    ? "Shop ka naam, email aur password daalein. Account banne ke baad approval ka intezaar karna hoga."
+    ? "Shop ka naam, shehar, email aur password daalein. Account banne ke baad approval ka intezaar karna hoga."
     : "Apna email aur password daalein.";
   $("authSubmit").textContent = signup ? "Account Banayein" : "Login";
   $("passwordInput").setAttribute("autocomplete", signup ? "new-password" : "current-password");
@@ -341,14 +381,20 @@ $("authForm").addEventListener("submit", async event => {
   try {
     if (authMode === "signup") {
       const name = $("shopNameInput").value.trim();
+      const city = $("shopCityInput").value;
       if (name.length < 2) {
         showToast("Shop ka naam likhein.");
+        return;
+      }
+      if (!CITIES.includes(city)) {
+        showToast("Shehar chunein.");
         return;
       }
       suppressAuth = true;
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await setDoc(doc(db, "shops", cred.user.uid), {
         name: name,
+        city: city,
         approved: false,
         createdAt: serverTimestamp()
       });
@@ -406,6 +452,7 @@ function showLogin() {
   stopOrders();
   currentUser = null;
   currentShop = null;
+  shopDocExists = false;
   myProducts = [];
   $("loginSection").classList.remove("hidden");
   $("dashboardSection").classList.add("hidden");
@@ -415,22 +462,23 @@ function showLogin() {
 }
 
 async function loadShopStatus(user) {
-  let snap = await getDoc(doc(db, "shops", user.uid));
-  if (!snap.exists()) {
-    const fallbackName = (user.email || "Shop").split("@")[0];
-    await setDoc(doc(db, "shops", user.uid), {
-      name: fallbackName,
-      approved: false,
-      createdAt: serverTimestamp()
-    });
-    snap = await getDoc(doc(db, "shops", user.uid));
-  }
-  currentShop = snap.data();
+  const snap = await getDoc(doc(db, "shops", user.uid));
+  shopDocExists = snap.exists();
+  currentShop = snap.exists()
+    ? snap.data()
+    : { name: (user.email || "Shop").split("@")[0], approved: false };
+
+  const hasCity = !!currentShop.city;
   const approved = currentShop.approved === true;
+  const ready = approved && hasCity;
+
+  $("currentShopCity").textContent = hasCity ? currentShop.city : "Abhi chuna nahi gaya";
+  $("cityCard").classList.toggle("hidden", hasCity);
   $("pendingNotice").classList.toggle("hidden", approved);
-  $("productFormCard").classList.toggle("hidden", !approved);
-  $("ordersCard").classList.toggle("hidden", !approved);
-  if (approved) startOrders(); else stopOrders();
+  $("productFormCard").classList.toggle("hidden", !ready);
+  $("ordersCard").classList.toggle("hidden", !ready);
+
+  if (ready) startOrders(); else stopOrders();
 }
 
 async function openDashboard(user) {
@@ -451,6 +499,37 @@ $("refreshStatusBtn").addEventListener("click", async () => {
     showToast(currentShop.approved === true ? "Shop approve ho gayi hai." : "Abhi approval baaki hai.");
   } catch (err) {
     showToast(authErrorMessage(err));
+  }
+});
+
+/* ---------- Shehar chunna (ek baar) ---------- */
+$("saveCityBtn").addEventListener("click", async () => {
+  if (!currentUser) return;
+  const city = $("citySetupInput").value;
+  if (!CITIES.includes(city)) return showToast("Shehar chunein.");
+  if (!confirm('Shehar ek baar chunne ke baad badla nahi ja sakta.\n\n"' + city + '" pakka?')) return;
+
+  const btn = $("saveCityBtn");
+  btn.disabled = true;
+  try {
+    if (shopDocExists) {
+      await updateDoc(doc(db, "shops", currentUser.uid), { city: city });
+    } else {
+      await setDoc(doc(db, "shops", currentUser.uid), {
+        name: currentShop.name || "Shop",
+        city: city,
+        approved: false,
+        createdAt: serverTimestamp()
+      });
+    }
+    await loadShopStatus(currentUser);
+    $("currentShopName").textContent = currentShop.name || "";
+    await loadMyProducts();
+    showToast("Shehar save ho gaya: " + city);
+  } catch (err) {
+    showToast("Shehar save nahi hua: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -627,6 +706,19 @@ async function loadMyProducts() {
     const q = query(collection(db, "products"), where("shopId", "==", currentUser.uid));
     const snap = await getDocs(q);
     myProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    // Purane products (jinme shehar nahi tha) ko dukaan ke shehar se jodo
+    if (currentShop && currentShop.city) {
+      const missing = myProducts.filter(p => !p.city);
+      for (const p of missing) {
+        try {
+          await updateDoc(doc(db, "products", p.id), { city: currentShop.city });
+          p.city = currentShop.city;
+        } catch (e) {
+          // agle login par dobara koshish hogi
+        }
+      }
+    }
   } catch (err) {
     myProducts = [];
     showToast("Products load nahi hue. Internet check karein.");
@@ -714,6 +806,7 @@ $("productForm").addEventListener("submit", async event => {
   event.preventDefault();
   if (!currentUser || !currentShop) return;
   if (currentShop.approved !== true) return showToast("Shop abhi approve nahi hui hai.");
+  if (!currentShop.city) return showToast("Pehle apna shehar chunein.");
 
   const name = $("productName").value.trim();
   const price = Number($("productPrice").value);
@@ -739,7 +832,8 @@ $("productForm").addEventListener("submit", async event => {
     name, price, originalPrice, category, stock,
     weight: unit, description,
     image: image || "",
-    shopName: currentShop.name || ""
+    shopName: currentShop.name || "",
+    city: currentShop.city
   };
 
   const saveBtn = $("saveProductBtn");
@@ -760,7 +854,7 @@ $("productForm").addEventListener("submit", async event => {
     await loadMyProducts();
   } catch (err) {
     if (err && err.code === "permission-denied") {
-      showToast("Permission nahi mili. Shop approve hui hai? Dobara login karke dekhein.");
+      showToast("Permission nahi mili. Shop approve hui hai aur shehar chuna hai? Dobara login karke dekhein.");
     } else {
       showToast("Product save nahi hua: " + (err.code || err.message));
     }
@@ -843,67 +937,4 @@ function renderProducts() {
 
     if (product.description) {
       const desc = document.createElement("p");
-      desc.className = "muted";
-      desc.textContent = product.description;
-      body.append(desc);
-    }
-
-    body.append(actions);
-    card.append(image, body);
-    list.append(card);
-  });
-}
-
-function editProduct(id) {
-  const product = myProducts.find(item => item.id === id);
-  if (!product) return showToast("Product nahi mila.");
-
-  editingProductId = product.id;
-  $("productName").value = product.name || "";
-  $("productPrice").value = product.price ?? "";
-  $("productOriginalPrice").value = Number(product.originalPrice) > 0 ? product.originalPrice : "";
-  $("productCategory").value = product.category || "Other";
-  $("productStock").value = Number(product.stock ?? 0);
-  $("productUnit").value = product.weight || "1 piece";
-  $("productDescription").value = product.description || "";
-
-  selectedImageData = "";
-  existingImageData = product.image || "";
-  $("productImage").value = "";
-
-  const preview = $("productImagePreview");
-  if (existingImageData) {
-    preview.src = safeImg(existingImageData);
-    preview.classList.remove("hidden");
-  } else {
-    preview.removeAttribute("src");
-    preview.classList.add("hidden");
-  }
-
-  $("formTitle").textContent = "✏️ Edit Product";
-  $("saveProductBtn").textContent = "Update Product";
-  $("cancelEditBtn").classList.remove("hidden");
-  $("productFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-async function deleteProduct(id) {
-  const product = myProducts.find(item => item.id === id);
-  if (!product) return showToast("Product nahi mila.");
-  if (!confirm('Kya "' + (product.name || "product") + '" delete karna hai?')) return;
-  try {
-    await deleteDoc(doc(db, "products", id));
-    if (editingProductId === id) resetProductForm(false);
-    await loadMyProducts();
-    showToast("Product delete ho gaya.");
-  } catch (err) {
-    showToast("Delete nahi hua: " + (err.code || err.message));
-  }
-}
-
-$("searchProducts").addEventListener("input", renderProducts);
-$("filterCategory").addEventListener("change", renderProducts);
-
-setAuthMode("login");
-</script>
-</body>
-</html>
+      desc.className =
