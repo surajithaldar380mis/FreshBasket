@@ -62,6 +62,7 @@ input,select{outline:none}
 input:focus,select:focus{border-color:#16a34a!important;box-shadow:0 0 0 3px #dcfce7}
 .product-card{transition:.2s}
 .product-card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #00000010}
+.closed-card img{filter:grayscale(1)}
 </style>
 </head>
 
@@ -226,6 +227,7 @@ const $ = id => document.getElementById(id);
 const FREE_DELIVERY_LIMIT = 199;
 const DELIVERY_CHARGE = 30;
 const PLATFORM_CHARGE = 30;
+const SHOP_REFRESH_MS = 60000;
 
 const ORDER_IDS_KEY = "kbeOrderIds";
 const CART_KEY = "freshBasketCart";
@@ -234,6 +236,7 @@ const PLACEHOLDER = "https://placehold.co/500x300/e8f5eb/166534?text=Kacha+Bazar
 
 let category = "All";
 let products = [];
+let shopOpen = {};
 let loaded = false;
 let loadError = false;
 let placing = false;
@@ -267,6 +270,10 @@ function saveCart() {
   updateCartCount();
 }
 
+function isShopOpen(shopId) {
+  return shopOpen[shopId] !== false;
+}
+
 function mapProduct(id, x) {
   return {
     id: id,
@@ -281,6 +288,14 @@ function mapProduct(id, x) {
     city: String(x.city || ""),
     image: x.image || ""
   };
+}
+
+function shopsMap(snap) {
+  const map = {};
+  snap.docs.forEach(d => {
+    map[d.id] = d.data().isOpen !== false;
+  });
+  return map;
 }
 
 /* ---------- Shehar ---------- */
@@ -319,12 +334,13 @@ function updateHero() {
     : "Apna shehar chunein aur wahan ki local dukaanon se groceries mangwayein.";
 }
 
-/* ---------- Products from Firestore (sirf chune hue shehar ke) ---------- */
+/* ---------- Products + dukaan ka status (sirf chune hue shehar ke) ---------- */
 async function loadProducts() {
   const token = ++loadToken;
 
   if (!currentCity) {
     products = [];
+    shopOpen = {};
     loaded = true;
     loadError = false;
     renderProducts();
@@ -337,11 +353,14 @@ async function loadProducts() {
   renderProducts();
 
   try {
-    const q = query(collection(db, "products"), where("city", "==", currentCity));
-    const snap = await getDocs(q);
+    const [prodSnap, shopSnap] = await Promise.all([
+      getDocs(query(collection(db, "products"), where("city", "==", currentCity))),
+      getDocs(query(collection(db, "shops"), where("city", "==", currentCity)))
+    ]);
     if (token !== loadToken) return;
 
-    products = snap.docs.map(d => mapProduct(d.id, d.data()))
+    shopOpen = shopsMap(shopSnap);
+    products = prodSnap.docs.map(d => mapProduct(d.id, d.data()))
       .filter(p => p.name && p.price > 0 && p.shopId);
     loaded = true;
     loadError = false;
@@ -356,6 +375,22 @@ async function loadProducts() {
   renderProducts();
   updateCartCount();
 }
+
+/* Dukaan ka khuli/band status har 1 minute me dobara check hota hai */
+async function refreshShops() {
+  if (!currentCity || !loaded || loadError || placing) return;
+  const token = loadToken;
+  try {
+    const snap = await getDocs(query(collection(db, "shops"), where("city", "==", currentCity)));
+    if (token !== loadToken) return;
+    shopOpen = shopsMap(snap);
+    renderProducts();
+    if (!$("cartModal").classList.contains("hidden")) renderCart();
+  } catch (e) {
+    // agli baar dobara koshish hogi
+  }
+}
+setInterval(refreshShops, SHOP_REFRESH_MS);
 
 function setCategory(value) {
   category = value;
@@ -394,6 +429,9 @@ function renderProducts() {
     return categoryMatch && searchMatch;
   });
 
+  // Khuli dukaanon ke products pehle, band dukaanon ke baad me
+  list.sort((a, b) => Number(isShopOpen(b.shopId)) - Number(isShopOpen(a.shopId)));
+
   $("resultCount").textContent = list.length + " products";
 
   if (list.length === 0) {
@@ -407,9 +445,12 @@ function renderProducts() {
       discount = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
     }
     const out = p.stock <= 0;
+    const closed = !isShopOpen(p.shopId);
+    const disabled = out || closed;
+    const label = closed ? "Abhi band hai" : (out ? "Out of Stock" : "Add to Cart");
 
     return `
-<div class="card product-card overflow-hidden">
+<div class="card product-card overflow-hidden ${closed ? "closed-card opacity-70" : ""}">
 
 <img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}"
      class="w-full h-40 object-cover">
@@ -434,8 +475,12 @@ ${discount ? `<span class="text-green-600 text-xs font-bold ml-1">${discount}% O
 🏪 ${esc(p.shopName)}
 </div>
 
-<button data-add="${esc(p.id)}" class="btn green w-full mt-3" ${out ? "disabled" : ""}>
-${out ? "Out of Stock" : "Add to Cart"}
+<div class="text-xs font-bold mt-1 ${closed ? "text-red-600" : "text-green-600"}">
+${closed ? "🔴 Dukaan abhi band hai" : "🟢 Dukaan khuli hai"}
+</div>
+
+<button data-add="${esc(p.id)}" class="btn green w-full mt-3" ${disabled ? "disabled" : ""}>
+${label}
 </button>
 
 </div>
@@ -447,6 +492,11 @@ ${out ? "Out of Stock" : "Add to Cart"}
 function addToCart(productId) {
   const product = products.find(p => p.id === productId);
   if (!product) return;
+
+  if (!isShopOpen(product.shopId)) {
+    alert("Ye dukaan abhi band hai. Dukaan khulne par order kar payenge.");
+    return;
+  }
 
   if (product.stock <= 0) {
     alert("Ye product abhi stock me nahi hai.");
@@ -553,10 +603,13 @@ Your cart is empty
     return;
   }
 
+  const closed = !isShopOpen(cart[0].shopId);
+
   $("cartShop").innerHTML = `
 <div class="bg-green-50 p-3 rounded-xl">
 <b>Shop:</b> ${esc(cart[0].shopName)}
-</div>`;
+</div>
+${closed ? `<div class="bg-red-50 text-red-700 p-3 rounded-xl mt-2 text-sm font-bold">🔴 Ye dukaan abhi band hai. Dukaan khulne par order kar payenge.</div>` : ""}`;
 
   cartItems.innerHTML = cart.map(item => {
     const p = products.find(x => x.id === item.productId);
@@ -619,8 +672,8 @@ Remove
 <span>₹${total}</span>
 </div>
 
-<button id="checkoutBtn" class="btn green w-full mt-4">
-Proceed to Checkout
+<button id="checkoutBtn" class="btn green w-full mt-4" ${closed ? "disabled" : ""}>
+${closed ? "Dukaan abhi band hai" : "Proceed to Checkout"}
 </button>
 
 </div>`;
@@ -629,6 +682,13 @@ Proceed to Checkout
 /* ---------- Checkout ---------- */
 function openCheckout() {
   if (cart.length === 0) return;
+
+  if (!isShopOpen(cart[0].shopId)) {
+    alert("Ye dukaan abhi band hai. Dukaan khulne par order kar payenge.");
+    renderCart();
+    return;
+  }
+
   const { subtotal, delivery, total } = calcTotals();
 
   $("checkoutSummary").innerHTML = `
@@ -707,8 +767,21 @@ async function placeOrder() {
   btn.textContent = "Placing...";
 
   try {
-    // Taaza price, stock aur shehar Firestore se dobara check karo
     const shopId = cart[0].shopId;
+
+    // Dukaan ka taaza status Firestore se check karo
+    const shopSnap = await getDoc(doc(db, "shops", shopId));
+    if (!shopSnap.exists() || shopSnap.data().approved !== true) {
+      throw new Error("Ye dukaan abhi orders nahi le rahi.");
+    }
+    if (shopSnap.data().isOpen === false) {
+      shopOpen[shopId] = false;
+      renderProducts();
+      renderCart();
+      throw new Error("Ye dukaan abhi band hai. Dukaan khulne par order kar payenge.");
+    }
+
+    // Taaza price, stock aur shehar Firestore se dobara check karo
     const items = [];
     let subtotal = 0;
     let orderCity = "";
@@ -766,6 +839,7 @@ async function placeOrder() {
     saveCart();
     closeCheckout();
     closeCart();
+    placing = false;
     loadProducts();
 
     alert(
@@ -776,7 +850,7 @@ async function placeOrder() {
     );
   } catch (err) {
     if (err && err.code === "permission-denied") {
-      alert("Order nahi ho paaya. Ye dukaan abhi orders nahi le rahi ho sakti hai.");
+      alert("Order nahi ho paaya. Dukaan abhi band ho sakti hai ya orders nahi le rahi.");
     } else {
       alert("Order nahi ho paaya: " + (err.message || "Dobara try karein."));
     }
