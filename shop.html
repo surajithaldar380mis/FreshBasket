@@ -52,9 +52,12 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .tabs{display:flex;gap:8px;margin-bottom:18px}
 .tab{flex:1;border:1px solid #d5dfd6;background:white;color:#166534;border-radius:8px;padding:10px;font-weight:bold}
 .tab.active{background:#15803d;color:white;border-color:#15803d}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.subtabs .tab{flex:0 0 auto;padding:8px 12px;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .stat{background:white;padding:16px;border-radius:12px;border:1px solid #e5eee6}
 .stat strong{display:block;font-size:24px;color:#15803d;margin-top:6px}
+.stats.inner .stat{background:#f6fbf6}
 .toolbar{display:flex;gap:10px;margin-bottom:18px}
 .toolbar input{flex:1;min-width:0}
 .toolbar select{width:190px}
@@ -80,6 +83,8 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .order a{color:#15803d;font-weight:bold}
 .open-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .open-box p{margin:0;font-size:15px;line-height:1.6}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.row-between h2{margin:0}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:99;max-width:90%}
 footer{text-align:center;color:#647067;font-size:12px;padding:25px}
 #productImagePreview{width:150px;height:120px;object-fit:cover;border-radius:10px;margin-top:10px;border:1px solid #ddd}
@@ -178,6 +183,20 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
       <p class="muted" style="margin-top:10px">Dukaan band karne par customer ko aapke products dikhenge, par wo order nahi kar payenge. Dukaan band karna na bhoolein, aur subah khulte hi wapas "Khuli" karein.</p>
     </div>
 
+    <div id="profileCard" class="card hidden">
+      <h2>✏️ Dukaan ka naam</h2>
+      <div class="form-grid">
+        <div class="full">
+          <label for="shopNameEdit">Dukaan ka naam</label>
+          <input id="shopNameEdit" maxlength="80">
+          <p class="muted">Naam badalne par aapke saare products me naya naam lag jayega. Purane orders me purana naam hi rahega.</p>
+        </div>
+        <div class="full">
+          <button id="saveNameBtn" class="btn green" type="button">Naam Save Karein</button>
+        </div>
+      </div>
+    </div>
+
     <div class="stats">
       <div class="stat"><span class="muted">My Products</span><strong id="totalProducts">0</strong></div>
       <div class="stat"><span class="muted">In Stock</span><strong id="inStockProducts">0</strong></div>
@@ -186,10 +205,31 @@ footer{text-align:center;color:#647067;font-size:12px;padding:25px}
     </div>
 
     <section class="card" id="ordersCard">
-      <h2>🧾 Orders</h2>
-      <p class="muted">Naya order aate hi yahan apne aap dikhega. Status badalne par customer ko "My Orders" me naya status dikhta hai.</p>
+      <div class="row-between">
+        <h2>🧾 Orders</h2>
+        <button id="soundBtn" class="btn light" type="button">🔔 Awaaz: ON</button>
+      </div>
+      <p class="muted">Naya order aate hi yahan apne aap dikhega, aur awaaz aayegi. Dukaan wale ko ye page khula rakhna hoga.</p>
+
+      <div class="stats inner">
+        <div class="stat"><span class="muted">Aaj ke orders</span><strong id="sumToday">0</strong></div>
+        <div class="stat"><span class="muted">Aaj delivered</span><strong id="sumDelivered">0</strong></div>
+        <div class="stat"><span class="muted">Aaj ki bikri</span><strong id="sumSales">₹0</strong></div>
+        <div class="stat"><span class="muted">Cash baaki</span><strong id="sumCash">₹0</strong></div>
+      </div>
+      <p class="muted">Bikri = delivered orders ke items ka total. Cash baaki = delivered COD orders jinka "Cash mil gaya" tick nahi hua.</p>
+
+      <div class="subtabs" id="orderTabs"></div>
+      <div style="max-width:220px;margin-bottom:14px">
+        <select id="orderDay" aria-label="Din ke hisaab se filter">
+          <option value="all">Sab din</option>
+          <option value="today">Sirf aaj</option>
+          <option value="yesterday">Sirf kal</option>
+        </select>
+      </div>
+
       <div id="ordersList"></div>
-      <div id="emptyOrders" class="empty hidden">Abhi koi order nahi aaya hai.</div>
+      <div id="emptyOrders" class="empty hidden">Is filter me koi order nahi hai.</div>
     </section>
 
     <section class="card" id="productFormCard">
@@ -306,6 +346,15 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const PLACEHOLDER = "https://placehold.co/500x300/e8f5eb/166534?text=Kacha+Bazar+Express";
 const STATUSES = ["Order Placed", "Confirmed", "Packed", "Out for Delivery", "Delivered", "Cancelled"];
+const CANCEL_REASONS = [
+  "Stock nahi hai",
+  "Dukaan band ho gayi",
+  "Address samajh nahi aaya",
+  "Customer ne cancel karne ko kaha",
+  "Doosra karan"
+];
+const BASE_TITLE = document.title;
+const SOUND_KEY = "kbeShopSound";
 
 let currentUser = null;
 let currentShop = null;
@@ -319,6 +368,12 @@ let authMode = "login";
 let suppressAuth = false;
 let unsubscribeOrders = null;
 let firstOrdersSnapshot = true;
+let orderTab = "new";
+let orderDay = "all";
+let soundOn = true;
+let audioCtx = null;
+
+try { soundOn = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) {}
 
 function showToast(message) {
   const toast = $("toast");
@@ -326,6 +381,12 @@ function showToast(message) {
   toast.style.display = "block";
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => toast.style.display = "none", 4200);
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
 
 function safeImg(url) {
@@ -364,6 +425,54 @@ function authErrorMessage(err) {
   return map[code] || ("Error: " + (code || (err && err.message) || "kuch galat hua"));
 }
 
+/* ---------- Awaaz aur tab title ---------- */
+function unlockAudio() {
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
+}
+document.addEventListener("click", unlockAudio);
+document.addEventListener("touchstart", unlockAudio);
+
+function beep() {
+  if (!soundOn || !audioCtx) return;
+  try {
+    const t = audioCtx.currentTime;
+    [0, 0.28, 0.56].forEach(offset => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.0001, t + offset);
+      gain.gain.exponentialRampToValueAtTime(0.4, t + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.22);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t + offset);
+      osc.stop(t + offset + 0.25);
+    });
+  } catch (e) {}
+}
+
+function renderSoundBtn() {
+  $("soundBtn").textContent = soundOn ? "🔔 Awaaz: ON" : "🔕 Awaaz: OFF";
+}
+$("soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}
+  renderSoundBtn();
+  if (soundOn) beep();
+});
+renderSoundBtn();
+
+function updateTitle(newCount) {
+  document.title = newCount > 0 ? "(" + newCount + ") Naya order - " + BASE_TITLE : BASE_TITLE;
+}
+
 /* ---------- Login / Signup ---------- */
 function setAuthMode(mode) {
   authMode = mode;
@@ -384,6 +493,7 @@ $("tabSignup").addEventListener("click", () => setAuthMode("signup"));
 
 $("authForm").addEventListener("submit", async event => {
   event.preventDefault();
+  unlockAudio();
   const email = $("emailInput").value.trim();
   const password = $("passwordInput").value;
   const btn = $("authSubmit");
@@ -458,6 +568,7 @@ function stopOrders() {
     unsubscribeOrders = null;
   }
   myOrders = [];
+  updateTitle(0);
 }
 
 function showLogin() {
@@ -512,6 +623,16 @@ async function loadShopStatus(user) {
     ? snap.data()
     : { name: (user.email || "Shop").split("@")[0], approved: false };
 
+  // Email sirf dukaan wale aur admin ko dikhne wali jagah par rakho
+  try {
+    await setDoc(doc(db, "shopPrivate", user.uid), {
+      email: user.email || "",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  } catch (e) {
+    // zaroori nahi, agli baar dobara koshish hogi
+  }
+
   const hasCity = !!currentShop.city;
   const approved = currentShop.approved === true;
   const ready = approved && hasCity;
@@ -520,8 +641,10 @@ async function loadShopStatus(user) {
   $("cityCard").classList.toggle("hidden", hasCity);
   $("pendingNotice").classList.toggle("hidden", approved);
   $("openCard").classList.toggle("hidden", !ready);
+  $("profileCard").classList.toggle("hidden", !shopDocExists);
   $("productFormCard").classList.toggle("hidden", !ready);
   $("ordersCard").classList.toggle("hidden", !ready);
+  $("shopNameEdit").value = currentShop.name || "";
   renderOpenStatus();
 
   if (ready) startOrders(); else stopOrders();
@@ -545,6 +668,37 @@ $("refreshStatusBtn").addEventListener("click", async () => {
     showToast(currentShop.approved === true ? "Shop approve ho gayi hai." : "Abhi approval baaki hai.");
   } catch (err) {
     showToast(authErrorMessage(err));
+  }
+});
+
+/* ---------- Dukaan ka naam badalna ---------- */
+$("saveNameBtn").addEventListener("click", async () => {
+  if (!currentUser || !currentShop || !shopDocExists) return;
+  const name = $("shopNameEdit").value.trim();
+  if (name.length < 2) return showToast("Naam kam se kam 2 akshar ka ho.");
+  if (name === currentShop.name) return showToast("Naam wahi hai, koi badlav nahi.");
+
+  const btn = $("saveNameBtn");
+  btn.disabled = true;
+  try {
+    await updateDoc(doc(db, "shops", currentUser.uid), { name: name });
+    currentShop.name = name;
+    $("currentShopName").textContent = name;
+
+    let failed = 0;
+    for (const p of myProducts) {
+      try {
+        await updateDoc(doc(db, "products", p.id), { shopName: name });
+      } catch (e) {
+        failed++;
+      }
+    }
+    await loadMyProducts();
+    showToast(failed === 0 ? "Naam badal gaya." : "Naam badla, par " + failed + " product me naya naam nahi lag paya.");
+  } catch (err) {
+    showToast("Naam save nahi hua: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -590,7 +744,10 @@ function startOrders() {
     myOrders.sort((a, b) => orderTime(b) - orderTime(a));
     if (!firstOrdersSnapshot) {
       const added = snap.docChanges().some(c => c.type === "added");
-      if (added) showToast("🔔 Naya order aaya hai!");
+      if (added) {
+        showToast("🔔 Naya order aaya hai!");
+        beep();
+      }
     }
     firstOrdersSnapshot = false;
     renderOrders();
@@ -612,14 +769,120 @@ function shortRef(id) {
   return String(id).slice(0, 6).toUpperCase();
 }
 
+function startOfToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function orderMatchesTab(o, key) {
+  if (key === "new") return o.status === "Order Placed";
+  if (key === "active") return ["Confirmed", "Packed", "Out for Delivery"].includes(o.status);
+  if (key === "done") return o.status === "Delivered";
+  if (key === "cancel") return o.status === "Cancelled";
+  return true;
+}
+
+function orderMatchesDay(o) {
+  if (orderDay === "all") return true;
+  const t = orderTime(o);
+  const today = startOfToday();
+  if (orderDay === "today") return t >= today;
+  if (orderDay === "yesterday") return t >= today - 86400000 && t < today;
+  return true;
+}
+
+function renderSummary() {
+  const today = startOfToday();
+  const todayOrders = myOrders.filter(o => orderTime(o) >= today);
+  const deliveredToday = todayOrders.filter(o => o.status === "Delivered");
+  const sales = deliveredToday.reduce((sum, o) => sum + Number(o.subtotal || 0), 0);
+  const pendingCash = myOrders
+    .filter(o => o.status === "Delivered" && o.paymentMethod === "COD" && o.cashCollected !== true)
+    .reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+  $("sumToday").textContent = todayOrders.length;
+  $("sumDelivered").textContent = deliveredToday.length;
+  $("sumSales").textContent = "₹" + sales;
+  $("sumCash").textContent = "₹" + pendingCash;
+}
+
+function renderOrderTabs() {
+  const wrap = $("orderTabs");
+  wrap.replaceChildren();
+  const tabs = [["new", "Naye"], ["active", "Chal rahe"], ["done", "Delivered"], ["cancel", "Cancelled"], ["all", "Sab"]];
+  const dayOrders = myOrders.filter(orderMatchesDay);
+  tabs.forEach(([key, label]) => {
+    const count = dayOrders.filter(o => orderMatchesTab(o, key)).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tab" + (orderTab === key ? " active" : "");
+    btn.textContent = label + " (" + count + ")";
+    btn.addEventListener("click", () => {
+      orderTab = key;
+      renderOrders();
+    });
+    wrap.append(btn);
+  });
+}
+
+$("orderDay").addEventListener("change", e => {
+  orderDay = e.target.value;
+  renderOrders();
+});
+
+function printBill(order) {
+  const w = window.open("", "_blank", "width=420,height=700");
+  if (!w) {
+    showToast("Popup block ho gaya. Browser me popup allow karein.");
+    return;
+  }
+  const rows = (order.items || []).map(i =>
+    "<tr><td>" + esc(i.name) + "</td><td style='text-align:center'>" + Number(i.qty || 0) +
+    "</td><td style='text-align:right'>₹" + Number(i.price || 0) +
+    "</td><td style='text-align:right'>₹" + (Number(i.price || 0) * Number(i.qty || 0)) + "</td></tr>"
+  ).join("");
+
+  const html =
+    "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Bill #" + esc(shortRef(order.id)) + "</title>" +
+    "<style>body{font-family:Arial,sans-serif;font-size:13px;margin:14px;color:#000}" +
+    "h2{margin:0 0 4px;font-size:18px}hr{border:0;border-top:1px dashed #000;margin:8px 0}" +
+    "table{width:100%;border-collapse:collapse}th{text-align:left;border-bottom:1px solid #000;padding:3px 0}" +
+    "td{padding:3px 0;vertical-align:top}.r{display:flex;justify-content:space-between}</style></head><body>" +
+    "<h2>" + esc(order.shopName || currentShop.name || "") + "</h2>" +
+    "<div>Kacha Bazar Express</div><hr>" +
+    "<div>Order #" + esc(shortRef(order.id)) + "</div>" +
+    "<div>" + esc(formatDate(order)) + "</div><hr>" +
+    "<div><b>" + esc(order.customerName) + "</b></div>" +
+    "<div>" + esc(order.customerPhone) + "</div>" +
+    "<div>" + esc(order.address) + "</div><hr>" +
+    "<table><tr><th>Item</th><th style='text-align:center'>Qty</th><th style='text-align:right'>Rate</th><th style='text-align:right'>Amt</th></tr>" + rows + "</table><hr>" +
+    "<div class='r'><span>Subtotal</span><span>₹" + Number(order.subtotal || 0) + "</span></div>" +
+    "<div class='r'><span>Delivery</span><span>₹" + Number(order.delivery || 0) + "</span></div>" +
+    "<div class='r'><span>Platform charge</span><span>₹" + Number(order.platformCharge || 0) + "</span></div>" +
+    "<div class='r'><b>Total</b><b>₹" + Number(order.total || 0) + "</b></div><hr>" +
+    "<div>Payment: Cash on Delivery</div>" +
+    "<div style='margin-top:10px;text-align:center'>Dhanyavaad!</div>" +
+    "<script>window.onload=function(){window.print();};<\/script></body></html>";
+
+  w.document.write(html);
+  w.document.close();
+}
+
 function renderOrders() {
+  const newCount = myOrders.filter(o => o.status === "Order Placed").length;
+  $("newOrdersCount").textContent = newCount;
+  updateTitle(newCount);
+  renderSummary();
+  renderOrderTabs();
+
   const list = $("ordersList");
   list.replaceChildren();
 
-  $("newOrdersCount").textContent = myOrders.filter(o => o.status === "Order Placed").length;
-  $("emptyOrders").classList.toggle("hidden", myOrders.length > 0);
+  const visible = myOrders.filter(o => orderMatchesDay(o) && orderMatchesTab(o, orderTab));
+  $("emptyOrders").classList.toggle("hidden", visible.length > 0);
 
-  myOrders.forEach(order => {
+  visible.forEach(order => {
     const card = document.createElement("div");
     card.className = "order";
 
@@ -669,6 +932,16 @@ function renderOrders() {
       " · " + (order.paymentMethod || "COD");
     totals.style.fontWeight = "bold";
 
+    card.append(top, cust, items, totals);
+
+    if (order.status === "Cancelled" && order.cancelReason) {
+      const why = document.createElement("div");
+      why.className = "order-items";
+      why.style.color = "#b91c1c";
+      why.textContent = "Cancel ki wajah: " + order.cancelReason;
+      card.append(why);
+    }
+
     const ctrl = document.createElement("div");
     ctrl.className = "order-ctrl";
 
@@ -679,6 +952,19 @@ function renderOrders() {
       opt.textContent = s;
       if (s === order.status) opt.selected = true;
       select.append(opt);
+    });
+
+    const reasonSelect = document.createElement("select");
+    CANCEL_REASONS.forEach(r => {
+      const opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = r;
+      if (r === order.cancelReason) opt.selected = true;
+      reasonSelect.append(opt);
+    });
+    reasonSelect.className = select.value === "Cancelled" ? "" : "hidden";
+    select.addEventListener("change", () => {
+      reasonSelect.classList.toggle("hidden", select.value !== "Cancelled");
     });
 
     const cashLabel = document.createElement("label");
@@ -693,10 +979,16 @@ function renderOrders() {
     save.type = "button";
     save.className = "btn green";
     save.textContent = "Update";
-    save.addEventListener("click", () => updateOrder(order, select.value, cash.checked, save));
+    save.addEventListener("click", () => updateOrder(order, select.value, cash.checked, reasonSelect.value, save));
 
-    ctrl.append(select, cashLabel, save);
-    card.append(top, cust, items, totals, ctrl);
+    const bill = document.createElement("button");
+    bill.type = "button";
+    bill.className = "btn light";
+    bill.textContent = "🖨 Bill";
+    bill.addEventListener("click", () => printBill(order));
+
+    ctrl.append(select, reasonSelect, cashLabel, save, bill);
+    card.append(ctrl);
     list.append(card);
   });
 }
@@ -718,17 +1010,17 @@ async function adjustStock(items, sign) {
   }
 }
 
-async function updateOrder(order, newStatus, cashCollected, button) {
+async function updateOrder(order, newStatus, cashCollected, cancelReason, button) {
   if (!STATUSES.includes(newStatus)) return;
-  if (newStatus === order.status && cashCollected === (order.cashCollected === true)) {
+  const sameReason = newStatus !== "Cancelled" || cancelReason === order.cancelReason;
+  if (newStatus === order.status && cashCollected === (order.cashCollected === true) && sameReason) {
     return showToast("Koi badlav nahi hai.");
   }
   button.disabled = true;
   try {
-    await updateDoc(doc(db, "orders", order.id), {
-      status: newStatus,
-      cashCollected: cashCollected
-    });
+    const payload = { status: newStatus, cashCollected: cashCollected };
+    if (newStatus === "Cancelled") payload.cancelReason = cancelReason;
+    await updateDoc(doc(db, "orders", order.id), payload);
 
     const prev = order.status;
     const activeAfterConfirm = ["Confirmed", "Packed", "Out for Delivery"];
@@ -910,6 +1202,28 @@ $("productForm").addEventListener("submit", async event => {
   }
 });
 
+async function quickStock(product) {
+  try {
+    if (Number(product.stock ?? 0) > 0) {
+      if (!confirm('"' + (product.name || "product") + '" ka stock khatam mark karein?')) return;
+      await updateDoc(doc(db, "products", product.id), { stock: 0 });
+    } else {
+      const value = prompt("Kitna stock hai?", "10");
+      if (value === null) return;
+      const n = Number(value);
+      if (!Number.isInteger(n) || n < 0 || n > 1000000) {
+        showToast("Sahi poora number likhein.");
+        return;
+      }
+      await updateDoc(doc(db, "products", product.id), { stock: n });
+    }
+    await loadMyProducts();
+    showToast("Stock update ho gaya.");
+  } catch (err) {
+    showToast("Stock badla nahi: " + (err.code || err.message));
+  }
+}
+
 function renderProducts() {
   const mine = myProducts;
   $("totalProducts").textContent = mine.length;
@@ -959,6 +1273,7 @@ function renderProducts() {
       price.append(old);
     }
 
+    const inStock = Number(product.stock ?? 0) > 0;
     const meta = document.createElement("div");
     meta.className = "product-meta";
     meta.textContent = "Category: " + (product.category || "Other") +
@@ -973,13 +1288,19 @@ function renderProducts() {
     edit.textContent = "Edit";
     edit.addEventListener("click", () => editProduct(product.id));
 
+    const stockBtn = document.createElement("button");
+    stockBtn.type = "button";
+    stockBtn.className = "btn light";
+    stockBtn.textContent = inStock ? "Stock khatam" : "Stock jodein";
+    stockBtn.addEventListener("click", () => quickStock(product));
+
     const del = document.createElement("button");
     del.type = "button";
     del.className = "btn red";
     del.textContent = "Delete";
     del.addEventListener("click", () => deleteProduct(product.id));
 
-    actions.append(edit, del);
+    actions.append(edit, stockBtn, del);
     body.append(title, price, meta);
 
     if (product.description) {
