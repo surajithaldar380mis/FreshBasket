@@ -228,15 +228,17 @@ const FREE_DELIVERY_LIMIT = 199;
 const DELIVERY_CHARGE = 30;
 const PLATFORM_CHARGE = 30;
 const SHOP_REFRESH_MS = 60000;
+const ORDER_GAP_MS = 60000;
 
 const ORDER_IDS_KEY = "kbeOrderIds";
+const LAST_ORDER_KEY = "kbeLastOrderAt";
 const CART_KEY = "freshBasketCart";
 const CITY_KEY = "kbeCity";
 const PLACEHOLDER = "https://placehold.co/500x300/e8f5eb/166534?text=Kacha+Bazar+Express";
 
 let category = "All";
 let products = [];
-let shopOpen = {};
+let shopInfo = {};
 let loaded = false;
 let loadError = false;
 let placing = false;
@@ -271,7 +273,13 @@ function saveCart() {
 }
 
 function isShopOpen(shopId) {
-  return shopOpen[shopId] !== false;
+  const info = shopInfo[shopId];
+  return !info || info.open !== false;
+}
+
+function isShopApproved(shopId) {
+  const info = shopInfo[shopId];
+  return !!info && info.approved === true;
 }
 
 function mapProduct(id, x) {
@@ -293,7 +301,8 @@ function mapProduct(id, x) {
 function shopsMap(snap) {
   const map = {};
   snap.docs.forEach(d => {
-    map[d.id] = d.data().isOpen !== false;
+    const data = d.data();
+    map[d.id] = { open: data.isOpen !== false, approved: data.approved === true };
   });
   return map;
 }
@@ -340,7 +349,7 @@ async function loadProducts() {
 
   if (!currentCity) {
     products = [];
-    shopOpen = {};
+    shopInfo = {};
     loaded = true;
     loadError = false;
     renderProducts();
@@ -359,14 +368,14 @@ async function loadProducts() {
     ]);
     if (token !== loadToken) return;
 
-    shopOpen = shopsMap(shopSnap);
+    shopInfo = shopsMap(shopSnap);
     products = prodSnap.docs.map(d => mapProduct(d.id, d.data()))
       .filter(p => p.name && p.price > 0 && p.shopId);
     loaded = true;
     loadError = false;
 
     const before = cart.length;
-    cart = cart.filter(i => products.some(p => p.id === i.productId));
+    cart = cart.filter(i => products.some(p => p.id === i.productId && isShopApproved(p.shopId)));
     if (cart.length !== before) saveCart();
   } catch (e) {
     if (token !== loadToken) return;
@@ -376,14 +385,14 @@ async function loadProducts() {
   updateCartCount();
 }
 
-/* Dukaan ka khuli/band status har 1 minute me dobara check hota hai */
+/* Dukaan ka status har 1 minute me dobara check hota hai */
 async function refreshShops() {
   if (!currentCity || !loaded || loadError || placing) return;
   const token = loadToken;
   try {
     const snap = await getDocs(query(collection(db, "shops"), where("city", "==", currentCity)));
     if (token !== loadToken) return;
-    shopOpen = shopsMap(snap);
+    shopInfo = shopsMap(snap);
     renderProducts();
     if (!$("cartModal").classList.contains("hidden")) renderCart();
   } catch (e) {
@@ -421,7 +430,9 @@ function renderProducts() {
 
   const search = $("search").value.trim().toLowerCase();
 
+  // Sirf approve hui dukaanon ke products dikhao
   const list = products.filter(p => {
+    if (!isShopApproved(p.shopId)) return false;
     const categoryMatch = category === "All" || p.category === category;
     const searchMatch =
       p.name.toLowerCase().includes(search) ||
@@ -491,7 +502,7 @@ ${label}
 /* ---------- Cart ---------- */
 function addToCart(productId) {
   const product = products.find(p => p.id === productId);
-  if (!product) return;
+  if (!product || !isShopApproved(product.shopId)) return;
 
   if (!isShopOpen(product.shopId)) {
     alert("Ye dukaan abhi band hai. Dukaan khulne par order kar payenge.");
@@ -603,7 +614,7 @@ Your cart is empty
     return;
   }
 
-  const closed = !isShopOpen(cart[0].shopId);
+  const closed = !isShopOpen(cart[0].shopId) || !isShopApproved(cart[0].shopId);
 
   $("cartShop").innerHTML = `
 <div class="bg-green-50 p-3 rounded-xl">
@@ -683,7 +694,7 @@ ${closed ? "Dukaan abhi band hai" : "Proceed to Checkout"}
 function openCheckout() {
   if (cart.length === 0) return;
 
-  if (!isShopOpen(cart[0].shopId)) {
+  if (!isShopOpen(cart[0].shopId) || !isShopApproved(cart[0].shopId)) {
     alert("Ye dukaan abhi band hai. Dukaan khulne par order kar payenge.");
     renderCart();
     return;
@@ -761,6 +772,14 @@ async function placeOrder() {
     return;
   }
 
+  let lastAt = 0;
+  try { lastAt = Number(localStorage.getItem(LAST_ORDER_KEY) || 0); } catch (e) {}
+  const wait = ORDER_GAP_MS - (Date.now() - lastAt);
+  if (wait > 0) {
+    alert("Kripya " + Math.ceil(wait / 1000) + " second baad dobara order karein.");
+    return;
+  }
+
   placing = true;
   const btn = $("placeOrderBtn");
   btn.disabled = true;
@@ -775,7 +794,7 @@ async function placeOrder() {
       throw new Error("Ye dukaan abhi orders nahi le rahi.");
     }
     if (shopSnap.data().isOpen === false) {
-      shopOpen[shopId] = false;
+      shopInfo[shopId] = { open: false, approved: true };
       renderProducts();
       renderCart();
       throw new Error("Ye dukaan abhi band hai. Dukaan khulne par order kar payenge.");
@@ -830,6 +849,8 @@ async function placeOrder() {
       cashCollected: false,
       createdAt: serverTimestamp()
     });
+
+    try { localStorage.setItem(LAST_ORDER_KEY, String(Date.now())); } catch (e) {}
 
     const ids = readJSON(ORDER_IDS_KEY, []);
     ids.unshift(ref.id);
@@ -918,6 +939,7 @@ ${esc(o.status)}
 </div>
 
 <div class="text-sm text-green-700 mt-2">${esc(STATUS_TEXT[o.status] || "")}</div>
+${o.status === "Cancelled" && o.cancelReason ? `<div class="text-sm text-red-600 mt-1">Wajah: ${esc(o.cancelReason)}</div>` : ""}
 
 <div class="mt-3">
 <b>${esc(o.shopName)}</b>${o.city ? " · 📍 " + esc(o.city) : ""}
