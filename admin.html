@@ -1,30 +1,333 @@
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>FreshBasket Admin Panel | Administrator Login</title>
-
-<meta name="description"
-content="FreshBasket administration panel for authorized administrators to review shops, products and orders.">
-
-<meta name="robots" content="noindex, follow">
-<meta name="author" content="FreshBasket">
+<title>Kacha Bazar Express Admin</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#16a34a">
 
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="FreshBasket">
-<meta property="og:title" content="FreshBasket Admin Panel">
-<meta property="og:description"
-content="Administration panel for managing FreshBasket shops, products and orders.">
-
-<script src="https://cdn.tailwindcss.com"></script>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
-/* YAHAN APNA PURANA POORA CSS CODE RAKHEIN */
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f3;color:#17251b}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hidden{display:none!important}
+.header{background:#14532d;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:800}
+.container{width:min(1100px,94%);margin:24px auto}
+.card{background:white;border-radius:14px;padding:20px;box-shadow:0 3px 15px #0000000a;margin-bottom:20px}
+h1{font-size:24px;margin:0 0 8px}
+.muted{color:#647067;font-size:13px;line-height:1.6}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;background:white}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:bold}
+.green{background:#15803d;color:white}
+.light{background:#e8f5eb;color:#166534}
+.red{background:#fee2e2;color:#b91c1c}
+.form{display:grid;gap:14px;max-width:420px}
+.toolbar{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#f6fbf6;padding:14px;border-radius:12px;border:1px solid #e5eee6}
+.stat strong{display:block;font-size:22px;color:#15803d;margin-top:4px}
+.shop{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.shop-info{min-width:0;flex:1 1 260px}
+.shop-name{font-weight:800;font-size:16px;overflow-wrap:anywhere}
+.shop-meta{font-size:13px;color:#647067;line-height:1.7;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:bold;margin-right:6px}
+.b-ok{background:#e8f5eb;color:#166534}
+.b-wait{background:#fef3c7;color:#92400e}
+.b-open{background:#dbeafe;color:#1e40af}
+.b-closed{background:#fee2e2;color:#b91c1c}
+.empty{text-align:center;padding:25px;color:#647067}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:99;max-width:90%}
+@media(max-width:640px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}}
 </style>
 </head>
+<body>
+
+<header class="header">
+  <div class="logo">Kacha Bazar Express · Admin</div>
+  <button id="logoutBtn" class="btn light hidden" type="button">Logout</button>
+</header>
+
+<main class="container">
+
+  <section id="loginSection" class="card" style="max-width:480px;margin:35px auto">
+    <h1>Admin Login</h1>
+    <p class="muted">Sirf admin ke liye. Dukaan wale ka login yahan nahi chalega.</p>
+    <form id="loginForm" class="form">
+      <div>
+        <label for="emailInput">Email</label>
+        <input id="emailInput" type="email" required autocomplete="email">
+      </div>
+      <div>
+        <label for="passwordInput">Password</label>
+        <input id="passwordInput" type="password" required autocomplete="current-password">
+      </div>
+      <button id="loginBtn" class="btn green" type="submit">Login</button>
+    </form>
+  </section>
+
+  <section id="deniedSection" class="card hidden">
+    <h1>Access nahi hai</h1>
+    <p class="muted">Ye account admin nahi hai. Logout karke sahi admin account se login karein.</p>
+  </section>
+
+  <section id="panelSection" class="hidden">
+    <div class="card">
+      <h1>Dukaanon ki list</h1>
+      <p class="muted">Approve karne par dukaan products daal payegi aur customer ko dikhegi. Block karne par uske products customer ko dikhna band ho jaate hain.</p>
+
+      <div class="stats">
+        <div class="stat"><span class="muted">Kul dukaan</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span class="muted">Approval baaki</span><strong id="statPending">0</strong></div>
+        <div class="stat"><span class="muted">Approved</span><strong id="statApproved">0</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <select id="filterStatus">
+          <option value="pending">Approval baaki</option>
+          <option value="approved">Approved</option>
+          <option value="all">Sab</option>
+        </select>
+        <select id="filterCity"></select>
+        <input id="searchInput" type="search" placeholder="Naam ya email se dhundhein...">
+      </div>
+
+      <div id="shopList"></div>
+      <div id="emptyList" class="empty hidden">Is filter me koi dukaan nahi hai.</div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, getDocs, updateDoc, collection
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDP_7SwtGtDJcMyu0mK5mjyj_VS8DwzmG8",
+  authDomain: "kachabazarexpress-d9f77.firebaseapp.com",
+  projectId: "kachabazarexpress-d9f77",
+  storageBucket: "kachabazarexpress-d9f77.firebasestorage.app",
+  messagingSenderId: "800680173281",
+  appId: "1:800680173281:web:ffdad50253932a3ed6a1a0"
+};
+
+/* Shehar ki list: shop.html wali list jaisi hi rakhein */
+const CITIES = ["Balurghat", "Gangarampur", "Buniadpur", "Kushmandi", "Tapan", "Hili"];
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+let shops = [];
+let emails = {};
+
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.style.display = "none", 4000);
+}
+
+function fillCityFilter() {
+  const select = $("filterCity");
+  select.replaceChildren();
+  const all = document.createElement("option");
+  all.value = "";
+  all.textContent = "Sab shehar";
+  select.append(all);
+  CITIES.forEach(city => {
+    const opt = document.createElement("option");
+    opt.value = city;
+    opt.textContent = city;
+    select.append(opt);
+  });
+}
+fillCityFilter();
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("loginBtn");
+  btn.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value);
+  } catch (err) {
+    showToast("Login nahi hua: email ya password galat hai.");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    $("loginSection").classList.remove("hidden");
+    $("deniedSection").classList.add("hidden");
+    $("panelSection").classList.add("hidden");
+    $("logoutBtn").classList.add("hidden");
+    return;
+  }
+
+  $("loginSection").classList.add("hidden");
+  $("logoutBtn").classList.remove("hidden");
+
+  let isAdmin = false;
+  try {
+    const snap = await getDoc(doc(db, "admins", user.uid));
+    isAdmin = snap.exists();
+  } catch (err) {
+    isAdmin = false;
+  }
+
+  if (!isAdmin) {
+    $("deniedSection").classList.remove("hidden");
+    $("panelSection").classList.add("hidden");
+    return;
+  }
+
+  $("deniedSection").classList.add("hidden");
+  $("panelSection").classList.remove("hidden");
+  await loadShops();
+});
+
+async function loadShops() {
+  try {
+    const [shopSnap, privSnap] = await Promise.all([
+      getDocs(collection(db, "shops")),
+      getDocs(collection(db, "shopPrivate"))
+    ]);
+    shops = shopSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    emails = {};
+    privSnap.docs.forEach(d => { emails[d.id] = d.data().email || ""; });
+    shops.sort((a, b) => createdMs(b) - createdMs(a));
+  } catch (err) {
+    shops = [];
+    showToast("Dukaanein load nahi hui: " + (err.code || err.message));
+  }
+  render();
+}
+
+function createdMs(s) {
+  return s.createdAt && typeof s.createdAt.toMillis === "function" ? s.createdAt.toMillis() : 0;
+}
+
+function createdText(s) {
+  return s.createdAt && typeof s.createdAt.toDate === "function"
+    ? s.createdAt.toDate().toLocaleDateString("en-IN")
+    : "-";
+}
+
+function badge(text, cls) {
+  const span = document.createElement("span");
+  span.className = "badge " + cls;
+  span.textContent = text;
+  return span;
+}
+
+function render() {
+  $("statTotal").textContent = shops.length;
+  $("statPending").textContent = shops.filter(s => s.approved !== true).length;
+  $("statApproved").textContent = shops.filter(s => s.approved === true).length;
+
+  const status = $("filterStatus").value;
+  const city = $("filterCity").value;
+  const term = $("searchInput").value.trim().toLowerCase();
+
+  const visible = shops.filter(s => {
+    if (status === "pending" && s.approved === true) return false;
+    if (status === "approved" && s.approved !== true) return false;
+    if (city && s.city !== city) return false;
+    if (term) {
+      const hay = (String(s.name || "") + " " + String(emails[s.id] || "")).toLowerCase();
+      if (!hay.includes(term)) return false;
+    }
+    return true;
+  });
+
+  const list = $("shopList");
+  list.replaceChildren();
+  $("emptyList").classList.toggle("hidden", visible.length > 0);
+
+  visible.forEach(shop => {
+    const row = document.createElement("div");
+    row.className = "shop";
+
+    const info = document.createElement("div");
+    info.className = "shop-info";
+
+    const name = document.createElement("div");
+    name.className = "shop-name";
+    name.textContent = shop.name || "(naam nahi)";
+
+    const badges = document.createElement("div");
+    badges.style.margin = "6px 0";
+    badges.append(
+      badge(shop.approved === true ? "Approved" : "Approval baaki", shop.approved === true ? "b-ok" : "b-wait"),
+      badge(shop.isOpen === false ? "Band" : "Khuli", shop.isOpen === false ? "b-closed" : "b-open")
+    );
+
+    const meta = document.createElement("div");
+    meta.className = "shop-meta";
+    meta.textContent =
+      "📍 " + (shop.city || "shehar nahi chuna") +
+      " · ✉ " + (emails[shop.id] || "email abhi nahi (dukaan ke agle login par aayega)") +
+      " · Bana: " + createdText(shop) +
+      " · ID: " + shop.id;
+
+    info.append(name, badges, meta);
+
+    const actions = document.createElement("div");
+    const approve = document.createElement("button");
+    approve.type = "button";
+
+    if (shop.approved === true) {
+      approve.className = "btn red";
+      approve.textContent = "Block karein";
+      approve.addEventListener("click", () => setApproved(shop, false, approve));
+    } else {
+      approve.className = "btn green";
+      approve.textContent = "Approve karein";
+      approve.addEventListener("click", () => setApproved(shop, true, approve));
+    }
+    actions.append(approve);
+
+    row.append(info, actions);
+    list.append(row);
+  });
+}
+
+async function setApproved(shop, value, button) {
+  if (!value && !confirm('"' + (shop.name || "dukaan") + '" ko block karein? Uske products customer ko dikhna band ho jayenge.')) return;
+  button.disabled = true;
+  try {
+    await updateDoc(doc(db, "shops", shop.id), { approved: value });
+    shop.approved = value;
+    showToast(value ? "Dukaan approve ho gayi." : "Dukaan block ho gayi.");
+    render();
+  } catch (err) {
+    showToast("Badlav nahi hua: " + (err.code || err.message));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("filterStatus").addEventListener("change", render);
+$("filterCity").addEventListener("change", render);
+$("searchInput").addEventListener("input", render);
+</script>
+</body>
+</html>
