@@ -4,316 +4,482 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Kacha Bazar Express Shop - Local Grocery Shop Management</title>
+<title>Kacha Bazar Express Seller Panel</title>
 
-<meta name="description" content="Kacha Bazar Express Shop Panel helps local grocery shops manage products, prices, stock and orders for online grocery shopping.">
+<meta name="description" content="Kacha Bazar Express Seller Panel helps local grocery shops manage products, inventory, orders and payments.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Kacha Bazar Express">
-<meta name="theme-color" content="#16a34a">
+<meta name="theme-color" content="#15803d">
 
 <link rel="canonical" href="https://surajithaldar380mis.github.io/FreshBasket/shop.html">
 
-<meta property="og:type" content="website">
-<meta property="og:title" content="Kacha Bazar Express Shop - Grocery Shop Management">
-<meta property="og:description" content="Manage grocery products, prices, stock and orders with Kacha Bazar Express.">
-<meta property="og:url" content="https://surajithaldar380mis.github.io/FreshBasket/shop.html">
-<meta property="og:site_name" content="Kacha Bazar Express">
-<meta property="og:locale" content="en_IN">
-
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Kacha Bazar Express Shop">
-<meta name="twitter:description" content="Manage grocery products, stock and orders with Kacha Bazar Express.">
-
 <style>
+:root{--g:#15803d;--g2:#166534;--gl:#e8f5eb;--bg:#f3f6f4;--line:#e3e9e5;--txt:#17251b;--mut:#647067;--red:#b91c1c;--redl:#fee2e2;--amb:#92400e;--ambl:#fef3c7}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f7f3;color:#17251b}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--txt)}
 button,input,select{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
-.header{background:#15803d;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:25px;font-weight:800}
-.container{width:min(1150px,94%);margin:24px auto}
-.card{background:white;border-radius:14px;padding:20px;box-shadow:0 3px 15px #0000000a;margin-bottom:20px}
-h1{font-size:26px;margin:0 0 8px}
-h2{font-size:20px;margin:0 0 15px}
-.muted{color:#647067;font-size:13px;line-height:1.6}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 10px}
+.muted{color:var(--mut);font-size:13px;line-height:1.6}
 label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
-input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;background:white}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.full{grid-column:1/-1}
-.btn{border:0;border-radius:8px;padding:11px 15px;font-weight:bold}
-.green{background:#15803d;color:white}
-.light{background:#e8f5eb;color:#166534}
-.red{background:#fee2e2;color:#b91c1c}
+input,select{width:100%;padding:11px 12px;border:1px solid #d5dfd6;border-radius:8px;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px #dcfce7}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:bold;font-size:14px}
+.green{background:var(--g);color:#fff}
+.light{background:var(--gl);color:var(--g2)}
+.red{background:var(--redl);color:var(--red)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.notice{background:#eff6ff;color:#1e40af;padding:12px;border-radius:8px;font-size:13px;line-height:1.6;margin:15px 0}
-.warn{background:#fffbeb;color:#92400e}
-.tabs{display:flex;gap:8px;margin-bottom:18px}
-.tab{flex:1;border:1px solid #d5dfd6;background:white;color:#166534;border-radius:8px;padding:10px;font-weight:bold}
-.tab.active{background:#15803d;color:white;border-color:#15803d}
-.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.subtabs .tab{flex:0 0 auto;padding:8px 12px;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.stat{background:white;padding:16px;border-radius:12px;border:1px solid #e5eee6}
-.stat strong{display:block;font-size:24px;color:#15803d;margin-top:6px}
-.stats.inner .stat{background:#f6fbf6}
-.toolbar{display:flex;gap:10px;margin-bottom:18px}
-.toolbar input{flex:1;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}
+.notice{background:#eff6ff;color:#1e40af;padding:12px;border-radius:10px;font-size:13px;line-height:1.6;margin:0 0 16px}
+.warn{background:var(--ambl);color:var(--amb)}
+.empty{text-align:center;padding:26px;color:var(--mut);font-size:14px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:bold;background:var(--gl);color:var(--g2)}
+.badge.new{background:var(--ambl);color:var(--amb)}
+.badge.cancel{background:var(--redl);color:var(--red)}
+.badge.low{background:var(--ambl);color:var(--amb)}
+.badge.out{background:var(--redl);color:var(--red)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:#fff;padding:12px 18px;border-radius:9px;display:none;z-index:200;max-width:90%}
+
+/* ---------- Login ---------- */
+.auth-wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.auth-hero{background:linear-gradient(160deg,#14532d,#15803d);color:#fff;padding:48px 8%;display:flex;flex-direction:column;justify-content:center}
+.auth-hero h1{font-size:34px;line-height:1.25;margin-bottom:14px}
+.auth-hero p{font-size:16px;line-height:1.7;margin:0 0 10px;color:#dcfce7}
+.auth-hero ul{padding-left:20px;line-height:2;color:#f0fdf4;margin:10px 0 0}
+.auth-form{display:flex;align-items:center;justify-content:center;padding:32px 6%}
+.auth-card{width:100%;max-width:440px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;border:1px solid #d5dfd6;background:#fff;color:var(--g2);border-radius:8px;padding:10px;font-weight:bold}
+.tab.active{background:var(--g);color:#fff;border-color:var(--g)}
+
+/* ---------- App shell ---------- */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:232px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:60;transition:transform .2s}
+.brand{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.brand b{display:block;font-size:17px;color:var(--g)}
+.brand span{font-size:12px;color:var(--mut)}
+.nav{padding:12px 10px;flex:1;overflow:auto}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:10px;font-size:15px;color:#2f4035;margin-bottom:4px}
+.nav button:hover{background:#f3f8f4}
+.nav button.active{background:var(--gl);color:var(--g2);font-weight:bold}
+.pill{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:2px 7px;font-weight:bold}
+.side-foot{padding:12px 14px;border-top:1px solid var(--line);font-size:13px}
+.side-foot a{color:var(--g);font-weight:bold;text-decoration:none;display:block;margin-bottom:10px}
+.overlay{position:fixed;inset:0;background:#0006;z-index:55}
+.main-col{margin-left:232px;flex:1;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40}
+.topbar h2{margin:0;font-size:19px}
+.hamburger{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px;font-size:18px}
+.spacer{flex:1}
+.open-toggle{border:1px solid var(--g);background:var(--gl);color:var(--g2);border-radius:999px;padding:8px 14px;font-weight:bold;font-size:13px}
+.open-toggle.is-closed{border-color:var(--red);background:var(--redl);color:var(--red)}
+.bell{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;font-size:17px}
+.bell .pill{position:absolute;top:-6px;right:-6px;margin:0}
+.chip{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.content{padding:22px;max-width:1150px}
+
+/* ---------- Dashboard ---------- */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.metric span{font-size:13px;color:var(--mut)}
+.metric strong{display:block;font-size:26px;margin:6px 0 2px;color:var(--g)}
+.metric small{color:var(--mut);font-size:12px}
+.two-col{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;margin-bottom:18px}
+.two-col .card{margin-bottom:0}
+.todo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.todo:last-child{border-bottom:0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bar{width:100%;max-width:34px;background:var(--g);border-radius:6px 6px 0 0;min-height:3px}
+.bar-val{font-size:11px;color:var(--mut);margin-bottom:3px;white-space:nowrap}
+.bar-day{font-size:11px;color:var(--mut);margin-top:5px}
+
+/* ---------- Table rows ---------- */
+.table{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.trow{display:grid;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.trow:last-child{border-bottom:0}
+.thead{background:#f7faf8;color:var(--mut);font-size:12px;font-weight:bold;text-transform:uppercase}
+.cols-products{grid-template-columns:2.6fr 1fr 1fr 1fr 1.7fr}
+.cols-inventory{grid-template-columns:2.6fr 1fr 1.8fr}
+.cols-pay{grid-template-columns:1.1fr 1.6fr .9fr 1.4fr}
+.cols-recent{grid-template-columns:.9fr 1.6fr .8fr 1.1fr}
+.pcell{display:flex;align-items:center;gap:10px;min-width:0}
+.pcell img{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#f0f4f0;flex:none}
+.pname{font-weight:bold;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:160px}
 .toolbar select{width:190px}
-.product-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-.product{background:white;border:1px solid #e3ebe4;border-radius:12px;overflow:hidden;min-width:0}
-.product img{width:100%;height:160px;object-fit:cover;background:#f0f4f0}
-.product-body{padding:13px}
-.product-name{font-weight:800;overflow-wrap:anywhere}
-.product-price{color:#15803d;font-size:20px;font-weight:800;margin:8px 0}
-.product-price s{color:#94a3a0;font-size:13px;font-weight:400;margin-left:6px}
-.product-meta{font-size:12px;color:#647067;line-height:1.8;overflow-wrap:anywhere}
-.product .actions{margin-top:12px}
-.product .btn{font-size:12px;padding:9px 12px}
-.empty{text-align:center;padding:25px;color:#647067}
-.order{border:1px solid #e3ebe4;border-radius:12px;padding:15px;margin-bottom:14px;background:#fcfefc}
+.stock-input{width:90px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.row-actions .btn{padding:7px 10px;font-size:13px}
+
+/* ---------- Orders ---------- */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.subtabs .tab{flex:0 0 auto;padding:8px 12px;font-size:13px}
+.order{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px;background:#fff}
 .order-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
-.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:bold;background:#e8f5eb;color:#166534}
-.badge.new{background:#fef3c7;color:#92400e}
-.badge.cancel{background:#fee2e2;color:#b91c1c}
-.order-items{font-size:14px;line-height:1.7;margin:10px 0;overflow-wrap:anywhere}
+.order-items{font-size:14px;line-height:1.7;margin:9px 0;overflow-wrap:anywhere}
 .order-ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.order-ctrl select{width:auto;min-width:170px}
-.order a{color:#15803d;font-weight:bold}
-.open-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.open-box p{margin:0;font-size:15px;line-height:1.6}
-.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.order-ctrl select{width:auto;min-width:160px}
+.order a{color:var(--g);font-weight:bold}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .row-between h2{margin:0}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:99;max-width:90%}
-footer{text-align:center;color:#647067;font-size:12px;padding:25px}
-#productImagePreview{width:150px;height:120px;object-fit:cover;border-radius:10px;margin-top:10px;border:1px solid #ddd}
-@media(max-width:800px){.product-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){
-.container{margin:15px auto}.card{padding:15px}
-.form-grid{grid-template-columns:1fr}.full{grid-column:auto}
-.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:10px 9px}.stat strong{font-size:19px}
-.product-list{gap:9px}.product img{height:115px}.product-body{padding:9px}
-.product .actions{flex-direction:column}.product .btn{width:100%}
-.toolbar{flex-direction:column}.toolbar select{width:100%}h1{font-size:23px}
+.stats-inline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stats-inline .metric strong{font-size:22px}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;background:#0007;z-index:100;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px}
+.modal-box{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:640px}
+#productImagePreview{width:140px;height:110px;object-fit:cover;border-radius:10px;margin-top:10px;border:1px solid #ddd}
+
+@media(max-width:900px){
+.metrics,.stats-inline{grid-template-columns:repeat(2,minmax(0,1fr))}
+.two-col{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+.auth-wrap{grid-template-columns:1fr}
+.auth-hero{padding:30px 7%}
+.auth-hero h1{font-size:26px}
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.main-col{margin-left:0}
+.hamburger{display:block}
+.topbar{padding:10px 12px;gap:8px}
+.chip span.cn{display:none}
+.content{padding:14px}
+}
+@media(max-width:640px){
+.form-grid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.thead{display:none}
+.cols-products,.cols-inventory,.cols-pay,.cols-recent{grid-template-columns:1fr 1fr}
+.cols-products>:first-child,.cols-inventory>:first-child,.cols-pay>:first-child,.cols-recent>:first-child{grid-column:1/-1}
+.toolbar select{width:100%}
+h1{font-size:21px}
 }
 </style>
 </head>
 <body>
 
-<header class="header">
-  <div class="logo">Kacha Bazar Express <span style="font-size:13px">SHOP</span></div>
-  <div class="actions">
-    <a href="./customer.html" style="color:white;text-decoration:none;padding:8px">Customer Page ↗</a>
-    <button id="logoutBtn" class="btn light hidden" type="button">Logout</button>
+<!-- ================= LOGIN / SIGNUP ================= -->
+<div id="authView" class="auth-wrap">
+  <div class="auth-hero">
+    <h1>Apni dukaan online layein, Kacha Bazar Express ke saath</h1>
+    <p>Apne shehar ke customers se seedha order paayein.</p>
+    <ul>
+      <li>Products aur stock khud manage karein</li>
+      <li>Naye order ki awaaz aur live alert</li>
+      <li>Aaj ki bikri aur cash ka hisaab ek jagah</li>
+    </ul>
   </div>
-</header>
+  <div class="auth-form">
+    <div class="auth-card card">
+      <div class="tabs">
+        <button id="tabLogin" class="tab active" type="button">Login</button>
+        <button id="tabSignup" class="tab" type="button">Nayi Shop Banayein</button>
+      </div>
+      <h1 id="authTitle">Seller Login</h1>
+      <p id="authHelp" class="muted">Apna email aur password daalein.</p>
 
-<main class="container">
-
-  <section id="loginSection" class="card" style="max-width:500px;margin:35px auto">
-    <div class="tabs">
-      <button id="tabLogin" class="tab active" type="button">Login</button>
-      <button id="tabSignup" class="tab" type="button">Nayi Shop Banayein</button>
-    </div>
-    <h1 id="authTitle">Shop Login</h1>
-    <p id="authHelp" class="muted">Apna email aur password daalein.</p>
-
-    <form id="authForm" class="form-grid">
-      <div id="shopNameWrap" class="full hidden">
-        <label for="shopNameInput">Shop Name *</label>
-        <input id="shopNameInput" maxlength="80" placeholder="Example: Fresh Mart">
-      </div>
-      <div id="shopCityWrap" class="full hidden">
-        <label for="shopCityInput">Shehar (City) *</label>
-        <select id="shopCityInput"></select>
-        <p class="muted">Ek dukaan sirf ek shehar me bech sakti hai. Chunne ke baad shehar badla nahi ja sakta.</p>
-      </div>
-      <div class="full">
-        <label for="emailInput">Email *</label>
-        <input id="emailInput" type="email" required autocomplete="email" placeholder="shop@example.com">
-      </div>
-      <div class="full">
-        <label for="passwordInput">Password *</label>
-        <input id="passwordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="Kam se kam 6 akshar">
-      </div>
-      <div class="full">
-        <button id="authSubmit" class="btn green" style="width:100%" type="submit">Login</button>
-      </div>
-      <div class="full">
-        <button id="forgotBtn" class="btn light" style="width:100%" type="button">Password bhool gaye?</button>
-      </div>
-    </form>
-  </section>
-
-  <section id="dashboardSection" class="hidden">
-    <div class="card">
-      <h1>Shop Dashboard</h1>
-      <p class="muted">Welcome, <strong id="currentShopName"></strong></p>
-      <p class="muted">Email: <strong id="currentShopEmail"></strong></p>
-      <p class="muted">Shehar: <strong id="currentShopCity">-</strong></p>
-    </div>
-
-    <div id="cityCard" class="card hidden">
-      <h2>📍 Apna shehar chunein</h2>
-      <p class="muted">Aapki dukaan sirf ek shehar me bik sakti hai, aur sirf usi shehar ke customers ko dikhegi. <strong>Ye ek baar chunne ke baad badla nahi ja sakta.</strong></p>
-      <div class="form-grid">
-        <div class="full">
-          <select id="citySetupInput"></select>
+      <form id="authForm" class="form-grid">
+        <div id="shopNameWrap" class="full hidden">
+          <label for="shopNameInput">Shop Name *</label>
+          <input id="shopNameInput" maxlength="80" placeholder="Example: Fresh Mart">
+        </div>
+        <div id="shopCityWrap" class="full hidden">
+          <label for="shopCityInput">Shehar (City) *</label>
+          <select id="shopCityInput"></select>
+          <p class="muted">Ek dukaan sirf ek shehar me bech sakti hai. Chunne ke baad shehar badla nahi ja sakta.</p>
         </div>
         <div class="full">
-          <button id="saveCityBtn" class="btn green" type="button">Shehar Save Karein</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="pendingNotice" class="notice warn hidden">
-      Aapki shop abhi <strong>approval ke liye pending</strong> hai. Approve hone ke baad hi aap products add kar payenge aur orders le payenge.
-      <div class="actions" style="margin-top:10px">
-        <button id="refreshStatusBtn" class="btn light" type="button">Status dobara check karein</button>
-      </div>
-    </div>
-
-    <div id="openCard" class="card hidden">
-      <h2>🏪 Dukaan ka status</h2>
-      <div class="open-box">
-        <p id="openStatusText"></p>
-        <button id="toggleOpenBtn" class="btn red" type="button">Dukaan Band Karein</button>
-      </div>
-      <p class="muted" style="margin-top:10px">Dukaan band karne par customer ko aapke products dikhenge, par wo order nahi kar payenge. Dukaan band karna na bhoolein, aur subah khulte hi wapas "Khuli" karein.</p>
-    </div>
-
-    <div id="profileCard" class="card hidden">
-      <h2>✏️ Dukaan ka naam</h2>
-      <div class="form-grid">
-        <div class="full">
-          <label for="shopNameEdit">Dukaan ka naam</label>
-          <input id="shopNameEdit" maxlength="80">
-          <p class="muted">Naam badalne par aapke saare products me naya naam lag jayega. Purane orders me purana naam hi rahega.</p>
+          <label for="emailInput">Email *</label>
+          <input id="emailInput" type="email" required autocomplete="email" placeholder="shop@example.com">
         </div>
         <div class="full">
-          <button id="saveNameBtn" class="btn green" type="button">Naam Save Karein</button>
+          <label for="passwordInput">Password *</label>
+          <input id="passwordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="Kam se kam 6 akshar">
         </div>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><span class="muted">My Products</span><strong id="totalProducts">0</strong></div>
-      <div class="stat"><span class="muted">In Stock</span><strong id="inStockProducts">0</strong></div>
-      <div class="stat"><span class="muted">Out of Stock</span><strong id="outStockProducts">0</strong></div>
-      <div class="stat"><span class="muted">New Orders</span><strong id="newOrdersCount">0</strong></div>
-    </div>
-
-    <section class="card" id="ordersCard">
-      <div class="row-between">
-        <h2>🧾 Orders</h2>
-        <button id="soundBtn" class="btn light" type="button">🔔 Awaaz: ON</button>
-      </div>
-      <p class="muted">Naya order aate hi yahan apne aap dikhega, aur awaaz aayegi. Dukaan wale ko ye page khula rakhna hoga.</p>
-
-      <div class="stats inner">
-        <div class="stat"><span class="muted">Aaj ke orders</span><strong id="sumToday">0</strong></div>
-        <div class="stat"><span class="muted">Aaj delivered</span><strong id="sumDelivered">0</strong></div>
-        <div class="stat"><span class="muted">Aaj ki bikri</span><strong id="sumSales">₹0</strong></div>
-        <div class="stat"><span class="muted">Cash baaki</span><strong id="sumCash">₹0</strong></div>
-      </div>
-      <p class="muted">Bikri = delivered orders ke items ka total. Cash baaki = delivered COD orders jinka "Cash mil gaya" tick nahi hua.</p>
-
-      <div class="subtabs" id="orderTabs"></div>
-      <div style="max-width:220px;margin-bottom:14px">
-        <select id="orderDay" aria-label="Din ke hisaab se filter">
-          <option value="all">Sab din</option>
-          <option value="today">Sirf aaj</option>
-          <option value="yesterday">Sirf kal</option>
-        </select>
-      </div>
-
-      <div id="ordersList"></div>
-      <div id="emptyOrders" class="empty hidden">Is filter me koi order nahi hai.</div>
-    </section>
-
-    <section class="card" id="productFormCard">
-      <h2 id="formTitle">➕ Add New Product</h2>
-      <p class="muted">Price ₹ mein enter karein. Photo computer se select karein.</p>
-
-      <form id="productForm" class="form-grid">
         <div class="full">
-          <label for="productName">Product Name *</label>
-          <input id="productName" maxlength="100" required placeholder="Fresh Apple">
+          <button id="authSubmit" class="btn green" style="width:100%;padding:12px" type="submit">Login</button>
+        </div>
+        <div class="full">
+          <button id="forgotBtn" class="btn light" style="width:100%" type="button">Password bhool gaye?</button>
+        </div>
+      </form>
+      <p class="muted" style="margin-top:14px"><a href="./customer.html" style="color:var(--g);font-weight:bold">← Customer page par jayein</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SELLER PANEL ================= -->
+<div id="appShell" class="shell hidden">
+
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <b>Kacha Bazar Express</b>
+      <span>Seller Panel</span>
+    </div>
+    <nav id="nav" class="nav">
+      <button type="button" data-view="dashboard">🏠 Dashboard</button>
+      <button type="button" data-view="orders">🧾 Orders <span id="navOrderBadge" class="pill hidden">0</span></button>
+      <button type="button" data-view="products">📦 Products</button>
+      <button type="button" data-view="inventory">🗃 Inventory</button>
+      <button type="button" data-view="payments">💰 Payments</button>
+      <button type="button" data-view="settings">⚙️ Settings</button>
+    </nav>
+    <div class="side-foot">
+      <a href="./customer.html">Customer page dekhein ↗</a>
+      <button id="logoutBtn" class="btn light" style="width:100%" type="button">Logout</button>
+    </div>
+  </aside>
+  <div id="overlay" class="overlay hidden"></div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button id="hamburger" class="hamburger" type="button" aria-label="Menu">☰</button>
+      <h2 id="viewTitle">Dashboard</h2>
+      <div class="spacer"></div>
+      <button id="topOpenToggle" class="open-toggle" type="button">🟢 Dukaan Khuli</button>
+      <button id="bellBtn" class="bell" type="button" aria-label="Naye orders">🔔<span id="bellCount" class="pill hidden">0</span></button>
+      <div class="chip"><div id="chipAvatar" class="avatar">D</div><span id="chipName" class="cn"></span></div>
+    </header>
+
+    <main class="content">
+
+      <!-- Guard: shehar / approval -->
+      <div id="guard" class="hidden">
+        <div id="cityCard" class="card hidden">
+          <h2>📍 Apna shehar chunein</h2>
+          <p class="muted">Aapki dukaan sirf ek shehar me bik sakti hai, aur sirf usi shehar ke customers ko dikhegi. <strong>Ye ek baar chunne ke baad badla nahi ja sakta.</strong></p>
+          <div class="form-grid">
+            <div class="full"><select id="citySetupInput"></select></div>
+            <div class="full"><button id="saveCityBtn" class="btn green" type="button">Shehar Save Karein</button></div>
+          </div>
+        </div>
+        <div id="pendingNotice" class="notice warn hidden">
+          Aapki shop abhi <strong>approval ke liye pending</strong> hai. Approve hone ke baad hi aap products add kar payenge aur orders le payenge.
+          <div class="actions" style="margin-top:10px">
+            <button id="refreshStatusBtn" class="btn light" type="button">Status dobara check karein</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Dashboard ===== -->
+      <section id="view-dashboard" class="view">
+        <h1 id="dashHello">Namaste 👋</h1>
+        <p class="muted" style="margin-bottom:16px">Aaj aapki dukaan ka haal.</p>
+
+        <div class="metrics">
+          <div class="metric"><span>Aaj ke orders</span><strong id="mToday">0</strong><small id="mTodayNote">0 delivered</small></div>
+          <div class="metric"><span>Aaj ki bikri</span><strong id="mSales">₹0</strong><small>Delivered orders ke items</small></div>
+          <div class="metric"><span>Naye orders</span><strong id="mNew">0</strong><small>Confirm karne baaki</small></div>
+          <div class="metric"><span>Cash baaki</span><strong id="mCash">₹0</strong><small id="mCashNote">0 order</small></div>
         </div>
 
-        <div>
-          <label for="productPrice">Selling Price (₹) *</label>
-          <input id="productPrice" type="number" min="0.01" max="1000000" step="0.01" required placeholder="120">
+        <div class="two-col">
+          <div class="card">
+            <h3>✅ Kaam baaki</h3>
+            <div id="todoList"></div>
+          </div>
+          <div class="card">
+            <h3>📈 Pichle 7 din ki bikri</h3>
+            <div id="chartBars" class="bars"></div>
+            <p id="chartTotal" class="muted" style="margin:10px 0 0"></p>
+          </div>
         </div>
 
-        <div>
-          <label for="productOriginalPrice">Original Price / MRP (₹, optional)</label>
-          <input id="productOriginalPrice" type="number" min="0" max="1000000" step="0.01" placeholder="150">
+        <div class="card">
+          <div class="row-between">
+            <h3 style="margin:0">🕒 Haal ke orders</h3>
+            <button id="seeAllOrdersBtn" class="btn light" type="button">Sab dekhein</button>
+          </div>
+          <div id="recentTable" class="table"></div>
         </div>
+      </section>
 
-        <div>
-          <label for="productCategory">Category *</label>
-          <select id="productCategory" required>
+      <!-- ===== Orders ===== -->
+      <section id="view-orders" class="view hidden">
+        <div class="row-between">
+          <h1 style="margin:0">Orders</h1>
+          <button class="btn light sound-btn" type="button">🔔 Awaaz: ON</button>
+        </div>
+        <p class="muted">Naya order aate hi yahan apne aap dikhega, aur awaaz aayegi. Is page ko khula rakhein.</p>
+        <div class="subtabs" id="orderTabs"></div>
+        <div style="max-width:220px;margin-bottom:14px">
+          <select id="orderDay" aria-label="Din ke hisaab se filter">
+            <option value="all">Sab din</option>
+            <option value="today">Sirf aaj</option>
+            <option value="yesterday">Sirf kal</option>
+          </select>
+        </div>
+        <div id="ordersList"></div>
+        <div id="emptyOrders" class="empty hidden">Is filter me koi order nahi hai.</div>
+      </section>
+
+      <!-- ===== Products ===== -->
+      <section id="view-products" class="view hidden">
+        <div class="row-between">
+          <h1 style="margin:0">Products</h1>
+          <button id="addProductBtn" class="btn green" type="button">+ Naya Product</button>
+        </div>
+        <div class="toolbar" style="margin-top:12px">
+          <input id="searchProducts" type="search" placeholder="Product dhundhein...">
+          <select id="filterCategory">
+            <option value="">Sab Category</option>
             <option>Fruits</option><option>Vegetables</option><option>Dairy</option>
             <option>Grocery</option><option>Beverages</option><option>Snacks</option>
             <option>Bakery</option><option>Other</option>
           </select>
         </div>
+        <div id="productsTable" class="table"></div>
+        <div id="emptyProducts" class="empty hidden">Abhi koi product nahi hai.</div>
+      </section>
 
-        <div>
-          <label for="productStock">Stock Quantity *</label>
-          <input id="productStock" type="number" min="0" max="1000000" step="1" value="10" required>
+      <!-- ===== Inventory ===== -->
+      <section id="view-inventory" class="view hidden">
+        <h1>Inventory</h1>
+        <p class="muted">Stock ka number badlein aur Save dabayein. Jis product ka stock 5 ya kam hai wo "Kam" dikhta hai.</p>
+        <div class="stats-inline">
+          <div class="metric"><span>Kul products</span><strong id="invTotal">0</strong></div>
+          <div class="metric"><span>Stock theek</span><strong id="invOk">0</strong></div>
+          <div class="metric"><span>Stock kam</span><strong id="invLow">0</strong></div>
+          <div class="metric"><span>Stock khatam</span><strong id="invOut">0</strong></div>
         </div>
-
-        <div>
-          <label for="productUnit">Unit</label>
-          <select id="productUnit">
-            <option value="1 piece">Piece</option><option value="1 Kg">Kg</option>
-            <option value="500 g">500 g</option><option value="250 g">250 g</option>
-            <option value="1 Litre">Litre</option><option value="500 ml">500 ml</option>
-            <option value="1 pack">Pack</option><option value="1 Dozen">Dozen</option>
+        <div class="toolbar">
+          <input id="invSearch" type="search" placeholder="Product dhundhein...">
+          <select id="invFilter">
+            <option value="all">Sab</option>
+            <option value="low">Sirf kam stock</option>
+            <option value="out">Sirf khatam</option>
           </select>
         </div>
+        <div id="inventoryTable" class="table"></div>
+        <div id="emptyInventory" class="empty hidden">Is filter me koi product nahi hai.</div>
+      </section>
 
-        <div class="full">
-          <label for="productImage">Upload Product Photo</label>
-          <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
-          <p class="muted">JPG, PNG ya WEBP. Photo apne aap chhoti kar di jaati hai.</p>
-          <img id="productImagePreview" class="hidden" alt="Product photo preview">
+      <!-- ===== Payments ===== -->
+      <section id="view-payments" class="view hidden">
+        <h1>Payments</h1>
+        <p class="muted">Abhi sirf Cash on Delivery hai. Order deliver hone ke baad customer se cash milte hi "Cash mila" tick karein.</p>
+        <div class="stats-inline">
+          <div class="metric"><span>Delivered orders</span><strong id="payCount">0</strong></div>
+          <div class="metric"><span>Kul bikri (items)</span><strong id="paySales">₹0</strong></div>
+          <div class="metric"><span>Cash mil gaya</span><strong id="payCollected">₹0</strong></div>
+          <div class="metric"><span>Cash baaki</span><strong id="payPending">₹0</strong></div>
+        </div>
+        <div style="max-width:220px;margin-bottom:14px">
+          <select id="payFilter" aria-label="Cash filter">
+            <option value="pending">Cash baaki</option>
+            <option value="collected">Cash mil gaya</option>
+            <option value="all">Sab delivered</option>
+          </select>
+        </div>
+        <div id="paymentsTable" class="table"></div>
+        <div id="emptyPayments" class="empty hidden">Is filter me koi order nahi hai.</div>
+      </section>
+
+      <!-- ===== Settings ===== -->
+      <section id="view-settings" class="view hidden">
+        <h1>Settings</h1>
+
+        <div class="card">
+          <h3>Dukaan ki jaankari</h3>
+          <div class="form-grid">
+            <div class="full">
+              <label for="shopNameEdit">Dukaan ka naam</label>
+              <input id="shopNameEdit" maxlength="80">
+              <p class="muted">Naam badalne par aapke saare products me naya naam lag jayega. Purane orders me purana naam hi rahega.</p>
+            </div>
+            <div class="full"><button id="saveNameBtn" class="btn green" type="button">Naam Save Karein</button></div>
+            <div><label>Email</label><div id="setEmail" class="muted"></div></div>
+            <div><label>Shehar</label><div id="setCity" class="muted"></div></div>
+          </div>
         </div>
 
-        <div class="full">
-          <label for="productDescription">Description (optional)</label>
-          <input id="productDescription" maxlength="300" placeholder="Fresh quality product">
+        <div class="card">
+          <h3>Dukaan ka status</h3>
+          <p id="settingsOpenText" class="muted"></p>
+          <button id="settingsOpenBtn" class="btn red" type="button">Dukaan Band Karein</button>
+          <p class="muted" style="margin-top:10px">Dukaan band karne par customer ko products dikhenge, par wo order nahi kar payenge.</p>
         </div>
 
-        <div class="full actions">
-          <button id="saveProductBtn" class="btn green" type="submit">Save Product</button>
-          <button id="cancelEditBtn" class="btn light hidden" type="button">Cancel Edit</button>
-          <button id="resetFormBtn" class="btn light" type="button">Reset Form</button>
+        <div class="card">
+          <h3>Awaaz</h3>
+          <p class="muted">Naya order aane par beep ki awaaz.</p>
+          <button class="btn light sound-btn" type="button">🔔 Awaaz: ON</button>
         </div>
-      </form>
-    </section>
+      </section>
 
-    <section class="card">
-      <h2>📦 My Products</h2>
-      <div class="toolbar">
-        <input id="searchProducts" type="search" placeholder="Search my products...">
-        <select id="filterCategory">
-          <option value="">All Categories</option>
+    </main>
+  </div>
+</div>
+
+<!-- ================= PRODUCT MODAL ================= -->
+<div id="productModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="row-between">
+      <h2 id="formTitle">➕ Naya Product</h2>
+      <button id="closeModalBtn" class="btn light" type="button">✕ Band karein</button>
+    </div>
+    <form id="productForm" class="form-grid">
+      <div class="full">
+        <label for="productName">Product Name *</label>
+        <input id="productName" maxlength="100" required placeholder="Fresh Apple">
+      </div>
+      <div>
+        <label for="productPrice">Selling Price (₹) *</label>
+        <input id="productPrice" type="number" min="0.01" max="1000000" step="0.01" required placeholder="120">
+      </div>
+      <div>
+        <label for="productOriginalPrice">Original Price / MRP (₹, optional)</label>
+        <input id="productOriginalPrice" type="number" min="0" max="1000000" step="0.01" placeholder="150">
+      </div>
+      <div>
+        <label for="productCategory">Category *</label>
+        <select id="productCategory" required>
           <option>Fruits</option><option>Vegetables</option><option>Dairy</option>
           <option>Grocery</option><option>Beverages</option><option>Snacks</option>
           <option>Bakery</option><option>Other</option>
         </select>
       </div>
-      <div id="productList" class="product-list"></div>
-      <div id="emptyProducts" class="empty hidden">Abhi koi product nahi hai.</div>
-    </section>
-  </section>
-</main>
+      <div>
+        <label for="productStock">Stock Quantity *</label>
+        <input id="productStock" type="number" min="0" max="1000000" step="1" value="10" required>
+      </div>
+      <div>
+        <label for="productUnit">Unit</label>
+        <select id="productUnit">
+          <option value="1 piece">Piece</option><option value="1 Kg">Kg</option>
+          <option value="500 g">500 g</option><option value="250 g">250 g</option>
+          <option value="1 Litre">Litre</option><option value="500 ml">500 ml</option>
+          <option value="1 pack">Pack</option><option value="1 Dozen">Dozen</option>
+        </select>
+      </div>
+      <div class="full">
+        <label for="productImage">Product Photo</label>
+        <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+        <p class="muted">JPG, PNG ya WEBP. Photo apne aap chhoti kar di jaati hai.</p>
+        <img id="productImagePreview" class="hidden" alt="Product photo preview">
+      </div>
+      <div class="full">
+        <label for="productDescription">Description (optional)</label>
+        <input id="productDescription" maxlength="300" placeholder="Fresh quality product">
+      </div>
+      <div class="full actions">
+        <button id="saveProductBtn" class="btn green" type="submit">Save Product</button>
+        <button id="resetFormBtn" class="btn light" type="button">Reset Form</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-<footer>© 2026 Kacha Bazar Express · Shop Management Panel</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
@@ -336,7 +502,7 @@ const firebaseConfig = {
   appId: "1:800680173281:web:ffdad50253932a3ed6a1a0"
 };
 
-/* Shehar ki list. Naya shehar jodne par yahan, customer.html me aur Firestore rules me, teeno jagah naam jodein. */
+/* Shehar ki list. Naya shehar jodne par yahan, customer.html, admin.html me aur Firestore rules me, sab jagah naam jodein. */
 const CITIES = ["Balurghat", "Gangarampur", "Buniadpur", "Kushmandi", "Tapan", "Hili"];
 
 const app = initializeApp(firebaseConfig);
@@ -353,12 +519,20 @@ const CANCEL_REASONS = [
   "Customer ne cancel karne ko kaha",
   "Doosra karan"
 ];
-const BASE_TITLE = document.title;
+const VIEW_TITLES = {
+  dashboard: "Dashboard", orders: "Orders", products: "Products",
+  inventory: "Inventory", payments: "Payments", settings: "Settings"
+};
+const LOW_STOCK = 5;
+const BASE_TITLE = "Kacha Bazar Express Seller Panel";
 const SOUND_KEY = "kbeShopSound";
 
 let currentUser = null;
 let currentShop = null;
 let shopDocExists = false;
+let hasCity = false;
+let approved = false;
+let shopReady = false;
 let myProducts = [];
 let myOrders = [];
 let editingProductId = null;
@@ -368,6 +542,7 @@ let authMode = "login";
 let suppressAuth = false;
 let unsubscribeOrders = null;
 let firstOrdersSnapshot = true;
+let currentView = "dashboard";
 let orderTab = "new";
 let orderDay = "all";
 let soundOn = true;
@@ -375,6 +550,7 @@ let audioCtx = null;
 
 try { soundOn = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) {}
 
+/* ---------- Chhote helper ---------- */
 function showToast(message) {
   const toast = $("toast");
   toast.textContent = message;
@@ -389,8 +565,19 @@ function esc(value) {
   }[c]));
 }
 
+function money(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN");
+}
+
 function safeImg(url) {
   return (typeof url === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(url)) ? url : PLACEHOLDER;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
 function fillCitySelect(select, placeholder) {
@@ -458,16 +645,20 @@ function beep() {
   } catch (e) {}
 }
 
-function renderSoundBtn() {
-  $("soundBtn").textContent = soundOn ? "🔔 Awaaz: ON" : "🔕 Awaaz: OFF";
+function renderSoundBtns() {
+  document.querySelectorAll(".sound-btn").forEach(btn => {
+    btn.textContent = soundOn ? "🔔 Awaaz: ON" : "🔕 Awaaz: OFF";
+  });
 }
-$("soundBtn").addEventListener("click", () => {
-  soundOn = !soundOn;
-  try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}
-  renderSoundBtn();
-  if (soundOn) beep();
+document.querySelectorAll(".sound-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}
+    renderSoundBtns();
+    if (soundOn) beep();
+  });
 });
-renderSoundBtn();
+renderSoundBtns();
 
 function updateTitle(newCount) {
   document.title = newCount > 0 ? "(" + newCount + ") Naya order - " + BASE_TITLE : BASE_TITLE;
@@ -481,7 +672,7 @@ function setAuthMode(mode) {
   $("tabSignup").classList.toggle("active", signup);
   $("shopNameWrap").classList.toggle("hidden", !signup);
   $("shopCityWrap").classList.toggle("hidden", !signup);
-  $("authTitle").textContent = signup ? "Nayi Shop Banayein" : "Shop Login";
+  $("authTitle").textContent = signup ? "Nayi Shop Banayein" : "Seller Login";
   $("authHelp").textContent = signup
     ? "Shop ka naam, shehar, email aur password daalein. Account banne ke baad approval ka intezaar karna hoga."
     : "Apna email aur password daalein.";
@@ -576,46 +767,80 @@ function showLogin() {
   currentUser = null;
   currentShop = null;
   shopDocExists = false;
+  hasCity = false;
+  approved = false;
+  shopReady = false;
   myProducts = [];
-  $("loginSection").classList.remove("hidden");
-  $("dashboardSection").classList.add("hidden");
-  $("logoutBtn").classList.add("hidden");
+  $("appShell").classList.add("hidden");
+  $("authView").classList.remove("hidden");
   $("authForm").reset();
+  closeProductModal();
   resetProductForm(false);
 }
+
+/* ---------- Menu aur views ---------- */
+function openSidebar() {
+  $("sidebar").classList.add("open");
+  $("overlay").classList.remove("hidden");
+}
+function closeSidebar() {
+  $("sidebar").classList.remove("open");
+  $("overlay").classList.add("hidden");
+}
+$("hamburger").addEventListener("click", openSidebar);
+$("overlay").addEventListener("click", closeSidebar);
+
+function showView(name) {
+  if (!VIEW_TITLES[name]) name = "dashboard";
+  if (!shopReady && name !== "settings") {
+    showToast(!hasCity ? "Pehle apna shehar chunein." : "Approval ke baad ye section khulega.");
+    name = "settings";
+  }
+  currentView = name;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== "view-" + name));
+  document.querySelectorAll("#nav [data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  $("viewTitle").textContent = VIEW_TITLES[name];
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll("#nav [data-view]").forEach(btn => {
+  btn.addEventListener("click", () => showView(btn.dataset.view));
+});
+
+function goOrders(tab) {
+  if (tab) orderTab = tab;
+  renderOrders();
+  showView("orders");
+}
+
+$("bellBtn").addEventListener("click", () => goOrders("new"));
+$("seeAllOrdersBtn").addEventListener("click", () => goOrders("all"));
 
 /* ---------- Dukaan khuli / band ---------- */
 function shopIsOpen() {
   return !currentShop || currentShop.isOpen !== false;
 }
 
-function renderOpenStatus() {
-  const open = shopIsOpen();
-  $("openStatusText").textContent = open
-    ? "🟢 Aapki dukaan abhi KHULI hai. Customer order kar sakte hain."
-    : "🔴 Aapki dukaan abhi BAND hai. Customer ko products dikhenge, par order nahi kar payenge.";
-  const btn = $("toggleOpenBtn");
-  btn.textContent = open ? "Dukaan Band Karein" : "Dukaan Khuli Karein";
-  btn.className = "btn " + (open ? "red" : "green");
-}
-
-$("toggleOpenBtn").addEventListener("click", async () => {
-  if (!currentUser || !currentShop) return;
+async function toggleOpen(button) {
+  if (!currentUser || !currentShop || !shopDocExists || !shopReady) return;
   const next = !shopIsOpen();
-  const btn = $("toggleOpenBtn");
-  btn.disabled = true;
+  button.disabled = true;
   try {
     await updateDoc(doc(db, "shops", currentUser.uid), { isOpen: next });
     currentShop.isOpen = next;
-    renderOpenStatus();
+    renderAll();
     showToast(next ? "Dukaan khuli ho gayi. Customer ab order kar sakte hain." : "Dukaan band ho gayi. Customer order nahi kar payenge.");
   } catch (err) {
     showToast("Status badla nahi: " + (err.code || err.message));
   } finally {
-    btn.disabled = false;
+    button.disabled = false;
   }
-});
+}
+$("topOpenToggle").addEventListener("click", () => toggleOpen($("topOpenToggle")));
+$("settingsOpenBtn").addEventListener("click", () => toggleOpen($("settingsOpenBtn")));
 
+/* ---------- Dukaan ka data ---------- */
 async function loadShopStatus(user) {
   const snap = await getDoc(doc(db, "shops", user.uid));
   shopDocExists = snap.exists();
@@ -633,39 +858,34 @@ async function loadShopStatus(user) {
     // zaroori nahi, agli baar dobara koshish hogi
   }
 
-  const hasCity = !!currentShop.city;
-  const approved = currentShop.approved === true;
-  const ready = approved && hasCity;
+  hasCity = !!currentShop.city;
+  approved = currentShop.approved === true;
+  shopReady = approved && hasCity;
 
-  $("currentShopCity").textContent = hasCity ? currentShop.city : "Abhi chuna nahi gaya";
+  $("guard").classList.toggle("hidden", shopReady);
   $("cityCard").classList.toggle("hidden", hasCity);
   $("pendingNotice").classList.toggle("hidden", approved);
-  $("openCard").classList.toggle("hidden", !ready);
-  $("profileCard").classList.toggle("hidden", !shopDocExists);
-  $("productFormCard").classList.toggle("hidden", !ready);
-  $("ordersCard").classList.toggle("hidden", !ready);
-  $("shopNameEdit").value = currentShop.name || "";
-  renderOpenStatus();
 
-  if (ready) startOrders(); else stopOrders();
+  if (shopReady) startOrders(); else stopOrders();
 }
 
 async function openDashboard(user) {
   currentUser = user;
   await loadShopStatus(user);
-  $("loginSection").classList.add("hidden");
-  $("dashboardSection").classList.remove("hidden");
-  $("logoutBtn").classList.remove("hidden");
-  $("currentShopName").textContent = currentShop.name || "";
-  $("currentShopEmail").textContent = user.email || "";
+  $("authView").classList.add("hidden");
+  $("appShell").classList.remove("hidden");
   await loadMyProducts();
+  showView(shopReady ? "dashboard" : "settings");
+  renderAll();
 }
 
 $("refreshStatusBtn").addEventListener("click", async () => {
   if (!currentUser) return;
   try {
     await loadShopStatus(currentUser);
-    showToast(currentShop.approved === true ? "Shop approve ho gayi hai." : "Abhi approval baaki hai.");
+    renderAll();
+    if (shopReady) showView("dashboard");
+    showToast(approved ? "Shop approve ho gayi hai." : "Abhi approval baaki hai.");
   } catch (err) {
     showToast(authErrorMessage(err));
   }
@@ -683,7 +903,6 @@ $("saveNameBtn").addEventListener("click", async () => {
   try {
     await updateDoc(doc(db, "shops", currentUser.uid), { name: name });
     currentShop.name = name;
-    $("currentShopName").textContent = name;
 
     let failed = 0;
     for (const p of myProducts) {
@@ -694,6 +913,7 @@ $("saveNameBtn").addEventListener("click", async () => {
       }
     }
     await loadMyProducts();
+    renderAll();
     showToast(failed === 0 ? "Naam badal gaya." : "Naam badla, par " + failed + " product me naya naam nahi lag paya.");
   } catch (err) {
     showToast("Naam save nahi hua: " + (err.code || err.message));
@@ -722,10 +942,12 @@ $("saveCityBtn").addEventListener("click", async () => {
         isOpen: true,
         createdAt: serverTimestamp()
       });
+      shopDocExists = true;
     }
     await loadShopStatus(currentUser);
-    $("currentShopName").textContent = currentShop.name || "";
     await loadMyProducts();
+    renderAll();
+    showView(shopReady ? "dashboard" : "settings");
     showToast("Shehar save ho gaya: " + city);
   } catch (err) {
     showToast("Shehar save nahi hua: " + (err.code || err.message));
@@ -750,7 +972,7 @@ function startOrders() {
       }
     }
     firstOrdersSnapshot = false;
-    renderOrders();
+    renderAll();
   }, err => {
     showToast("Orders load nahi hue: " + (err.code || err.message));
   });
@@ -775,6 +997,14 @@ function startOfToday() {
   return d.getTime();
 }
 
+function newOrdersCount() {
+  return myOrders.filter(o => o.status === "Order Placed").length;
+}
+
+function pendingCashOrders() {
+  return myOrders.filter(o => o.status === "Delivered" && o.paymentMethod === "COD" && o.cashCollected !== true);
+}
+
 function orderMatchesTab(o, key) {
   if (key === "new") return o.status === "Order Placed";
   if (key === "active") return ["Confirmed", "Packed", "Out for Delivery"].includes(o.status);
@@ -792,44 +1022,9 @@ function orderMatchesDay(o) {
   return true;
 }
 
-function renderSummary() {
-  const today = startOfToday();
-  const todayOrders = myOrders.filter(o => orderTime(o) >= today);
-  const deliveredToday = todayOrders.filter(o => o.status === "Delivered");
-  const sales = deliveredToday.reduce((sum, o) => sum + Number(o.subtotal || 0), 0);
-  const pendingCash = myOrders
-    .filter(o => o.status === "Delivered" && o.paymentMethod === "COD" && o.cashCollected !== true)
-    .reduce((sum, o) => sum + Number(o.total || 0), 0);
-
-  $("sumToday").textContent = todayOrders.length;
-  $("sumDelivered").textContent = deliveredToday.length;
-  $("sumSales").textContent = "₹" + sales;
-  $("sumCash").textContent = "₹" + pendingCash;
+function statusBadge(status) {
+  return el("span", "badge" + (status === "Order Placed" ? " new" : "") + (status === "Cancelled" ? " cancel" : ""), status);
 }
-
-function renderOrderTabs() {
-  const wrap = $("orderTabs");
-  wrap.replaceChildren();
-  const tabs = [["new", "Naye"], ["active", "Chal rahe"], ["done", "Delivered"], ["cancel", "Cancelled"], ["all", "Sab"]];
-  const dayOrders = myOrders.filter(orderMatchesDay);
-  tabs.forEach(([key, label]) => {
-    const count = dayOrders.filter(o => orderMatchesTab(o, key)).length;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "tab" + (orderTab === key ? " active" : "");
-    btn.textContent = label + " (" + count + ")";
-    btn.addEventListener("click", () => {
-      orderTab = key;
-      renderOrders();
-    });
-    wrap.append(btn);
-  });
-}
-
-$("orderDay").addEventListener("change", e => {
-  orderDay = e.target.value;
-  renderOrders();
-});
 
 function printBill(order) {
   const w = window.open("", "_blank", "width=420,height=700");
@@ -869,11 +1064,29 @@ function printBill(order) {
   w.document.close();
 }
 
+function renderOrderTabs() {
+  const wrap = $("orderTabs");
+  wrap.replaceChildren();
+  const tabs = [["new", "Naye"], ["active", "Chal rahe"], ["done", "Delivered"], ["cancel", "Cancelled"], ["all", "Sab"]];
+  const dayOrders = myOrders.filter(orderMatchesDay);
+  tabs.forEach(([key, label]) => {
+    const count = dayOrders.filter(o => orderMatchesTab(o, key)).length;
+    const btn = el("button", "tab" + (orderTab === key ? " active" : ""), label + " (" + count + ")");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      orderTab = key;
+      renderOrders();
+    });
+    wrap.append(btn);
+  });
+}
+
+$("orderDay").addEventListener("change", e => {
+  orderDay = e.target.value;
+  renderOrders();
+});
+
 function renderOrders() {
-  const newCount = myOrders.filter(o => o.status === "Order Placed").length;
-  $("newOrdersCount").textContent = newCount;
-  updateTitle(newCount);
-  renderSummary();
   renderOrderTabs();
 
   const list = $("ordersList");
@@ -883,82 +1096,53 @@ function renderOrders() {
   $("emptyOrders").classList.toggle("hidden", visible.length > 0);
 
   visible.forEach(order => {
-    const card = document.createElement("div");
-    card.className = "order";
+    const card = el("div", "order");
 
-    const top = document.createElement("div");
-    top.className = "order-top";
+    const top = el("div", "order-top");
+    const left = el("div");
+    left.append(el("strong", "", "Order #" + shortRef(order.id)), el("div", "muted", formatDate(order)));
+    top.append(left, statusBadge(order.status));
 
-    const left = document.createElement("div");
-    const ref = document.createElement("strong");
-    ref.textContent = "Order #" + shortRef(order.id);
-    const when = document.createElement("div");
-    when.className = "muted";
-    when.textContent = formatDate(order);
-    left.append(ref, when);
-
-    const badge = document.createElement("span");
-    badge.className = "badge" + (order.status === "Order Placed" ? " new" : "") + (order.status === "Cancelled" ? " cancel" : "");
-    badge.textContent = order.status;
-    top.append(left, badge);
-
-    const cust = document.createElement("div");
-    cust.className = "order-items";
-    const nameLine = document.createElement("div");
-    nameLine.textContent = "👤 " + (order.customerName || "");
-    const phoneLine = document.createElement("div");
-    const phoneLink = document.createElement("a");
+    const cust = el("div", "order-items");
+    const phoneLine = el("div");
+    const phoneLink = el("a", "", order.customerPhone || "");
     phoneLink.href = "tel:" + String(order.customerPhone || "").replace(/[^0-9]/g, "");
-    phoneLink.textContent = order.customerPhone || "";
     phoneLine.append("📞 ", phoneLink);
-    const addrLine = document.createElement("div");
-    addrLine.textContent = "📍 " + (order.address || "");
-    cust.append(nameLine, phoneLine, addrLine);
+    cust.append(el("div", "", "👤 " + (order.customerName || "")), phoneLine, el("div", "", "📍 " + (order.address || "")));
 
-    const items = document.createElement("div");
-    items.className = "order-items";
+    const items = el("div", "order-items");
     (order.items || []).forEach(i => {
-      const row = document.createElement("div");
-      row.textContent = "• " + (i.name || "") + " × " + Number(i.qty || 0) + "  (₹" + Number(i.price || 0) + " each)";
-      items.append(row);
+      items.append(el("div", "", "• " + (i.name || "") + " × " + Number(i.qty || 0) + "  (" + money(i.price) + " each)"));
     });
 
-    const totals = document.createElement("div");
-    totals.className = "order-items";
-    totals.textContent = "Subtotal ₹" + Number(order.subtotal || 0) +
-      " · Delivery ₹" + Number(order.delivery || 0) +
-      " · Platform ₹" + Number(order.platformCharge || 0) +
-      " · Total ₹" + Number(order.total || 0) +
-      " · " + (order.paymentMethod || "COD");
+    const totals = el("div", "order-items",
+      "Subtotal " + money(order.subtotal) + " · Delivery " + money(order.delivery) +
+      " · Platform " + money(order.platformCharge) + " · Total " + money(order.total) +
+      " · " + (order.paymentMethod || "COD"));
     totals.style.fontWeight = "bold";
 
     card.append(top, cust, items, totals);
 
     if (order.status === "Cancelled" && order.cancelReason) {
-      const why = document.createElement("div");
-      why.className = "order-items";
+      const why = el("div", "order-items", "Cancel ki wajah: " + order.cancelReason);
       why.style.color = "#b91c1c";
-      why.textContent = "Cancel ki wajah: " + order.cancelReason;
       card.append(why);
     }
 
-    const ctrl = document.createElement("div");
-    ctrl.className = "order-ctrl";
+    const ctrl = el("div", "order-ctrl");
 
     const select = document.createElement("select");
     STATUSES.forEach(s => {
-      const opt = document.createElement("option");
+      const opt = el("option", "", s);
       opt.value = s;
-      opt.textContent = s;
       if (s === order.status) opt.selected = true;
       select.append(opt);
     });
 
     const reasonSelect = document.createElement("select");
     CANCEL_REASONS.forEach(r => {
-      const opt = document.createElement("option");
+      const opt = el("option", "", r);
       opt.value = r;
-      opt.textContent = r;
       if (r === order.cancelReason) opt.selected = true;
       reasonSelect.append(opt);
     });
@@ -975,16 +1159,12 @@ function renderOrders() {
     cash.checked = order.cashCollected === true;
     cashLabel.append(cash, "Cash mil gaya");
 
-    const save = document.createElement("button");
+    const save = el("button", "btn green", "Update");
     save.type = "button";
-    save.className = "btn green";
-    save.textContent = "Update";
     save.addEventListener("click", () => updateOrder(order, select.value, cash.checked, reasonSelect.value, save));
 
-    const bill = document.createElement("button");
+    const bill = el("button", "btn light", "🖨 Bill");
     bill.type = "button";
-    bill.className = "btn light";
-    bill.textContent = "🖨 Bill";
     bill.addEventListener("click", () => printBill(order));
 
     ctrl.append(select, reasonSelect, cashLabel, save, bill);
@@ -1030,12 +1210,183 @@ async function updateOrder(order, newStatus, cashCollected, cancelReason, button
       await adjustStock(order.items || [], +1);
     }
     await loadMyProducts();
+    renderAll();
     showToast("Order update ho gaya.");
   } catch (err) {
     showToast("Update nahi hua: " + (err.code || err.message));
   } finally {
     button.disabled = false;
   }
+}
+
+/* ---------- Dashboard ---------- */
+function renderTodo() {
+  const box = $("todoList");
+  box.replaceChildren();
+  const items = [];
+
+  const n = newOrdersCount();
+  if (n > 0) items.push(["🔔 " + n + " naye order confirm karne baaki", "Orders dekhein", () => goOrders("new")]);
+
+  const pending = pendingCashOrders();
+  if (pending.length > 0) {
+    const sum = pending.reduce((s, o) => s + Number(o.total || 0), 0);
+    items.push(["💵 " + money(sum) + " cash baaki (" + pending.length + " order)", "Payments dekhein", () => showView("payments")]);
+  }
+
+  const out = myProducts.filter(p => Number(p.stock ?? 0) <= 0).length;
+  if (out > 0) items.push(["📦 " + out + " product ka stock khatam hai", "Inventory dekhein", () => {
+    $("invFilter").value = "out";
+    renderInventory();
+    showView("inventory");
+  }]);
+
+  const low = myProducts.filter(p => Number(p.stock ?? 0) > 0 && Number(p.stock ?? 0) <= LOW_STOCK).length;
+  if (low > 0) items.push(["⚠️ " + low + " product ka stock kam hai", "Inventory dekhein", () => {
+    $("invFilter").value = "low";
+    renderInventory();
+    showView("inventory");
+  }]);
+
+  if (!shopIsOpen()) items.push(["🔴 Aapki dukaan abhi band hai", "Dukaan khuli karein", () => toggleOpen($("topOpenToggle"))]);
+
+  if (myProducts.length === 0) items.push(["➕ Abhi koi product nahi hai", "Product jodein", () => {
+    showView("products");
+    openProductModal(null);
+  }]);
+
+  if (items.length === 0) {
+    box.append(el("div", "empty", "✅ Sab kaam ho gaya. Koi kaam baaki nahi."));
+    return;
+  }
+
+  items.forEach(([text, label, handler]) => {
+    const row = el("div", "todo");
+    row.append(el("span", "", text));
+    const btn = el("button", "btn light", label);
+    btn.type = "button";
+    btn.addEventListener("click", handler);
+    row.append(btn);
+    box.append(row);
+  });
+}
+
+function renderChart() {
+  const box = $("chartBars");
+  box.replaceChildren();
+
+  const today = startOfToday();
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const start = today - i * 86400000;
+    days.push({ start: start, end: start + 86400000, sales: 0 });
+  }
+
+  myOrders.forEach(o => {
+    if (o.status !== "Delivered") return;
+    const t = orderTime(o);
+    const d = days.find(x => t >= x.start && t < x.end);
+    if (d) d.sales += Number(o.subtotal || 0);
+  });
+
+  const max = Math.max(1, ...days.map(d => d.sales));
+  days.forEach(d => {
+    const col = el("div", "bar-col");
+    col.append(el("div", "bar-val", d.sales > 0 ? money(d.sales) : ""));
+    const bar = el("div", "bar");
+    bar.style.height = Math.max(3, Math.round((d.sales / max) * 100)) + "px";
+    if (d.sales === 0) bar.style.opacity = "0.25";
+    col.append(bar);
+    col.append(el("div", "bar-day", new Date(d.start).toLocaleDateString("en-IN", { weekday: "short" })));
+    box.append(col);
+  });
+
+  const total = days.reduce((s, d) => s + d.sales, 0);
+  $("chartTotal").textContent = "7 din ki kul bikri (delivered): " + money(total);
+}
+
+function renderRecent() {
+  const table = $("recentTable");
+  table.replaceChildren();
+
+  const head = el("div", "trow thead cols-recent");
+  ["Order", "Customer", "Total", "Status"].forEach(h => head.append(el("div", "", h)));
+  table.append(head);
+
+  const recent = myOrders.slice(0, 5);
+  if (recent.length === 0) {
+    table.append(el("div", "empty", "Abhi koi order nahi aaya hai."));
+    return;
+  }
+
+  recent.forEach(o => {
+    const row = el("div", "trow cols-recent");
+    row.style.cursor = "pointer";
+    row.addEventListener("click", () => goOrders("all"));
+    row.append(el("div", "", "#" + shortRef(o.id)), el("div", "", o.customerName || ""), el("div", "", money(o.total)));
+    const st = el("div");
+    st.append(statusBadge(o.status));
+    row.append(st);
+    table.append(row);
+  });
+}
+
+function renderDashboard() {
+  $("dashHello").textContent = "Namaste, " + ((currentShop && currentShop.name) || "") + " 👋";
+
+  const today = startOfToday();
+  const todayOrders = myOrders.filter(o => orderTime(o) >= today);
+  const deliveredToday = todayOrders.filter(o => o.status === "Delivered");
+  const sales = deliveredToday.reduce((s, o) => s + Number(o.subtotal || 0), 0);
+  const pending = pendingCashOrders();
+  const pendingSum = pending.reduce((s, o) => s + Number(o.total || 0), 0);
+
+  $("mToday").textContent = todayOrders.length;
+  $("mTodayNote").textContent = deliveredToday.length + " delivered";
+  $("mSales").textContent = money(sales);
+  $("mNew").textContent = newOrdersCount();
+  $("mCash").textContent = money(pendingSum);
+  $("mCashNote").textContent = pending.length + " order";
+
+  renderTodo();
+  renderChart();
+  renderRecent();
+}
+
+/* ---------- Topbar aur settings ---------- */
+function renderTopbar() {
+  const name = (currentShop && currentShop.name) || "Dukaan";
+  $("chipName").textContent = name;
+  $("chipAvatar").textContent = (name.trim().charAt(0) || "D").toUpperCase();
+
+  const open = shopIsOpen();
+  const top = $("topOpenToggle");
+  top.textContent = open ? "🟢 Dukaan Khuli" : "🔴 Dukaan Band";
+  top.classList.toggle("is-closed", !open);
+  top.classList.toggle("hidden", !shopReady);
+
+  const n = newOrdersCount();
+  $("bellCount").textContent = n;
+  $("bellCount").classList.toggle("hidden", n === 0);
+  $("navOrderBadge").textContent = n;
+  $("navOrderBadge").classList.toggle("hidden", n === 0);
+  updateTitle(n);
+}
+
+function renderSettings() {
+  $("setEmail").textContent = (currentUser && currentUser.email) || "-";
+  $("setCity").textContent = hasCity ? currentShop.city : "Abhi chuna nahi gaya";
+  if (document.activeElement !== $("shopNameEdit")) {
+    $("shopNameEdit").value = (currentShop && currentShop.name) || "";
+  }
+  const open = shopIsOpen();
+  $("settingsOpenText").textContent = open
+    ? "🟢 Aapki dukaan abhi KHULI hai. Customer order kar sakte hain."
+    : "🔴 Aapki dukaan abhi BAND hai. Customer order nahi kar payenge.";
+  const btn = $("settingsOpenBtn");
+  btn.textContent = open ? "Dukaan Band Karein" : "Dukaan Khuli Karein";
+  btn.className = "btn " + (open ? "red" : "green");
+  btn.classList.toggle("hidden", !shopReady);
 }
 
 /* ---------- Products ---------- */
@@ -1062,8 +1413,251 @@ async function loadMyProducts() {
     myProducts = [];
     showToast("Products load nahi hue. Internet check karein.");
   }
-  renderProducts();
+  renderAll();
 }
+
+function stockState(n) {
+  const s = Number(n ?? 0);
+  if (s <= 0) return "out";
+  if (s <= LOW_STOCK) return "low";
+  return "ok";
+}
+
+function stockBadge(n) {
+  const state = stockState(n);
+  if (state === "ok") return el("span", "badge", "Theek");
+  return el("span", "badge " + state, state === "out" ? "Khatam" : "Kam");
+}
+
+function productCell(p) {
+  const cell = el("div", "pcell");
+  const img = document.createElement("img");
+  img.alt = p.name || "Product";
+  img.loading = "lazy";
+  img.src = safeImg(p.image);
+  const info = el("div");
+  info.append(el("div", "pname", p.name || "Unnamed Product"), el("div", "muted", p.weight || ""));
+  cell.append(img, info);
+  return cell;
+}
+
+function renderProductsTable() {
+  const search = $("searchProducts").value.trim().toLowerCase();
+  const category = $("filterCategory").value;
+
+  const filtered = myProducts.filter(p => {
+    const matches =
+      String(p.name ?? "").toLowerCase().includes(search) ||
+      String(p.category ?? "").toLowerCase().includes(search);
+    return matches && (!category || p.category === category);
+  });
+
+  const table = $("productsTable");
+  table.replaceChildren();
+  $("emptyProducts").classList.toggle("hidden", filtered.length > 0);
+  $("emptyProducts").textContent = myProducts.length === 0
+    ? "Abhi aapne koi product add nahi kiya hai. '+ Naya Product' dabayein."
+    : "Is search me koi product nahi mila.";
+  if (filtered.length === 0) return;
+
+  const head = el("div", "trow thead cols-products");
+  ["Product", "Category", "Price", "Stock", "Action"].forEach(h => head.append(el("div", "", h)));
+  table.append(head);
+
+  filtered.forEach(p => {
+    const row = el("div", "trow cols-products");
+    row.append(productCell(p));
+    row.append(el("div", "", p.category || "Other"));
+
+    const price = el("div", "", money(p.price));
+    if (Number(p.originalPrice) > Number(p.price)) {
+      const old = el("div", "muted", money(p.originalPrice));
+      old.style.textDecoration = "line-through";
+      price.append(old);
+    }
+    row.append(price);
+
+    const stock = el("div");
+    stock.append(el("div", "", String(Number(p.stock ?? 0))), stockBadge(p.stock));
+    row.append(stock);
+
+    const actions = el("div", "row-actions");
+    const edit = el("button", "btn light", "Edit");
+    edit.type = "button";
+    edit.addEventListener("click", () => editProduct(p.id));
+    const del = el("button", "btn red", "Delete");
+    del.type = "button";
+    del.addEventListener("click", () => deleteProduct(p.id));
+    actions.append(edit, del);
+    row.append(actions);
+
+    table.append(row);
+  });
+}
+
+$("searchProducts").addEventListener("input", renderProductsTable);
+$("filterCategory").addEventListener("change", renderProductsTable);
+
+/* ---------- Inventory ---------- */
+async function saveStock(product, value, button) {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 0 || n > 1000000) {
+    showToast("Stock 0 ya usse bada poora number hona chahiye.");
+    return;
+  }
+  button.disabled = true;
+  try {
+    await updateDoc(doc(db, "products", product.id), { stock: n });
+    product.stock = n;
+    renderAll();
+    showToast("Stock update ho gaya.");
+  } catch (err) {
+    showToast("Stock badla nahi: " + (err.code || err.message));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderInventory() {
+  $("invTotal").textContent = myProducts.length;
+  $("invOk").textContent = myProducts.filter(p => stockState(p.stock) === "ok").length;
+  $("invLow").textContent = myProducts.filter(p => stockState(p.stock) === "low").length;
+  $("invOut").textContent = myProducts.filter(p => stockState(p.stock) === "out").length;
+
+  const search = $("invSearch").value.trim().toLowerCase();
+  const filter = $("invFilter").value;
+
+  const filtered = myProducts.filter(p => {
+    if (search && !String(p.name ?? "").toLowerCase().includes(search)) return false;
+    const state = stockState(p.stock);
+    if (filter === "low") return state === "low";
+    if (filter === "out") return state === "out";
+    return true;
+  });
+
+  const table = $("inventoryTable");
+  table.replaceChildren();
+  $("emptyInventory").classList.toggle("hidden", filtered.length > 0);
+  if (filtered.length === 0) return;
+
+  const head = el("div", "trow thead cols-inventory");
+  ["Product", "Status", "Stock badlein"].forEach(h => head.append(el("div", "", h)));
+  table.append(head);
+
+  filtered.forEach(p => {
+    const row = el("div", "trow cols-inventory");
+    row.append(productCell(p));
+
+    const status = el("div");
+    status.append(stockBadge(p.stock));
+    row.append(status);
+
+    const ctrl = el("div", "row-actions");
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.step = "1";
+    input.className = "stock-input";
+    input.value = Number(p.stock ?? 0);
+
+    const save = el("button", "btn green", "Save");
+    save.type = "button";
+    save.addEventListener("click", () => saveStock(p, input.value, save));
+
+    const zero = el("button", "btn red", "Khatam");
+    zero.type = "button";
+    zero.addEventListener("click", () => {
+      input.value = 0;
+      saveStock(p, 0, zero);
+    });
+
+    ctrl.append(input, save, zero);
+    row.append(ctrl);
+    table.append(row);
+  });
+}
+
+$("invSearch").addEventListener("input", renderInventory);
+$("invFilter").addEventListener("change", renderInventory);
+
+/* ---------- Payments ---------- */
+async function setCash(order, value, checkbox) {
+  checkbox.disabled = true;
+  try {
+    await updateDoc(doc(db, "orders", order.id), { cashCollected: value });
+    showToast(value ? "Cash mil gaya mark ho gaya." : "Cash baaki mark ho gaya.");
+  } catch (err) {
+    checkbox.checked = !value;
+    showToast("Badlav nahi hua: " + (err.code || err.message));
+  } finally {
+    checkbox.disabled = false;
+  }
+}
+
+function renderPayments() {
+  const delivered = myOrders.filter(o => o.status === "Delivered");
+  const collected = delivered.filter(o => o.cashCollected === true);
+  const pending = delivered.filter(o => o.cashCollected !== true);
+
+  $("payCount").textContent = delivered.length;
+  $("paySales").textContent = money(delivered.reduce((s, o) => s + Number(o.subtotal || 0), 0));
+  $("payCollected").textContent = money(collected.reduce((s, o) => s + Number(o.total || 0), 0));
+  $("payPending").textContent = money(pending.reduce((s, o) => s + Number(o.total || 0), 0));
+
+  const filter = $("payFilter").value;
+  const list = filter === "pending" ? pending : (filter === "collected" ? collected : delivered);
+
+  const table = $("paymentsTable");
+  table.replaceChildren();
+  $("emptyPayments").classList.toggle("hidden", list.length > 0);
+  if (list.length === 0) return;
+
+  const head = el("div", "trow thead cols-pay");
+  ["Order", "Customer", "Total", "Cash mila?"].forEach(h => head.append(el("div", "", h)));
+  table.append(head);
+
+  list.forEach(o => {
+    const row = el("div", "trow cols-pay");
+    const ref = el("div");
+    ref.append(el("div", "pname", "#" + shortRef(o.id)), el("div", "muted", formatDate(o)));
+    row.append(ref, el("div", "", o.customerName || ""), el("div", "pname", money(o.total)));
+
+    const label = document.createElement("label");
+    label.style.cssText = "display:flex;align-items:center;gap:6px;margin:0;font-weight:normal";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.style.width = "auto";
+    cb.checked = o.cashCollected === true;
+    cb.addEventListener("change", () => setCash(o, cb.checked, cb));
+    label.append(cb, "Cash mila");
+    row.append(label);
+
+    table.append(row);
+  });
+}
+
+$("payFilter").addEventListener("change", renderPayments);
+
+/* ---------- Product popup form ---------- */
+function openProductModal(productId) {
+  if (!shopReady) return showToast("Pehle shehar chunein aur approval ka intezaar karein.");
+  if (productId) {
+    fillProductForm(productId);
+  } else {
+    resetProductForm(false);
+  }
+  $("productModal").classList.remove("hidden");
+}
+
+function closeProductModal() {
+  $("productModal").classList.add("hidden");
+}
+
+$("addProductBtn").addEventListener("click", () => openProductModal(null));
+$("closeModalBtn").addEventListener("click", closeProductModal);
+$("productModal").addEventListener("click", e => {
+  if (e.target === $("productModal")) closeProductModal();
+});
 
 function compressProductImage(file) {
   return new Promise((resolve, reject) => {
@@ -1132,14 +1726,46 @@ function resetProductForm(showMessage = true) {
   existingImageData = "";
   $("productImagePreview").removeAttribute("src");
   $("productImagePreview").classList.add("hidden");
-  $("formTitle").textContent = "➕ Add New Product";
+  $("formTitle").textContent = "➕ Naya Product";
   $("saveProductBtn").textContent = "Save Product";
-  $("cancelEditBtn").classList.add("hidden");
   editingProductId = null;
   if (showMessage) showToast("Form reset ho gaya.");
 }
 $("resetFormBtn").addEventListener("click", () => resetProductForm());
-$("cancelEditBtn").addEventListener("click", () => resetProductForm());
+
+function fillProductForm(id) {
+  const product = myProducts.find(item => item.id === id);
+  if (!product) return showToast("Product nahi mila.");
+
+  editingProductId = product.id;
+  $("productName").value = product.name || "";
+  $("productPrice").value = product.price ?? "";
+  $("productOriginalPrice").value = Number(product.originalPrice) > 0 ? product.originalPrice : "";
+  $("productCategory").value = product.category || "Other";
+  $("productStock").value = Number(product.stock ?? 0);
+  $("productUnit").value = product.weight || "1 piece";
+  $("productDescription").value = product.description || "";
+
+  selectedImageData = "";
+  existingImageData = product.image || "";
+  $("productImage").value = "";
+
+  const preview = $("productImagePreview");
+  if (existingImageData) {
+    preview.src = safeImg(existingImageData);
+    preview.classList.remove("hidden");
+  } else {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+
+  $("formTitle").textContent = "✏️ Product Edit Karein";
+  $("saveProductBtn").textContent = "Update Product";
+}
+
+function editProduct(id) {
+  openProductModal(id);
+}
 
 $("productForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -1190,6 +1816,7 @@ $("productForm").addEventListener("submit", async event => {
       showToast("Product successfully add ho gaya.");
     }
     resetProductForm(false);
+    closeProductModal();
     await loadMyProducts();
   } catch (err) {
     if (err && err.code === "permission-denied") {
@@ -1202,159 +1829,12 @@ $("productForm").addEventListener("submit", async event => {
   }
 });
 
-async function quickStock(product) {
-  try {
-    if (Number(product.stock ?? 0) > 0) {
-      if (!confirm('"' + (product.name || "product") + '" ka stock khatam mark karein?')) return;
-      await updateDoc(doc(db, "products", product.id), { stock: 0 });
-    } else {
-      const value = prompt("Kitna stock hai?", "10");
-      if (value === null) return;
-      const n = Number(value);
-      if (!Number.isInteger(n) || n < 0 || n > 1000000) {
-        showToast("Sahi poora number likhein.");
-        return;
-      }
-      await updateDoc(doc(db, "products", product.id), { stock: n });
-    }
-    await loadMyProducts();
-    showToast("Stock update ho gaya.");
-  } catch (err) {
-    showToast("Stock badla nahi: " + (err.code || err.message));
-  }
-}
-
-function renderProducts() {
-  const mine = myProducts;
-  $("totalProducts").textContent = mine.length;
-  $("inStockProducts").textContent = mine.filter(p => Number(p.stock ?? 0) > 0).length;
-  $("outStockProducts").textContent = mine.filter(p => Number(p.stock ?? 0) <= 0).length;
-
-  const search = $("searchProducts").value.trim().toLowerCase();
-  const category = $("filterCategory").value;
-
-  const filtered = mine.filter(product => {
-    const matchesSearch =
-      String(product.name ?? "").toLowerCase().includes(search) ||
-      String(product.category ?? "").toLowerCase().includes(search);
-    return matchesSearch && (!category || product.category === category);
-  });
-
-  const list = $("productList");
-  list.replaceChildren();
-
-  $("emptyProducts").classList.toggle("hidden", filtered.length > 0);
-  $("emptyProducts").textContent = mine.length === 0
-    ? "Abhi aapne koi product add nahi kiya hai."
-    : "Is search mein koi product nahi mila.";
-
-  filtered.forEach(product => {
-    const card = document.createElement("article");
-    card.className = "product";
-
-    const image = document.createElement("img");
-    image.alt = product.name || "Product";
-    image.loading = "lazy";
-    image.src = safeImg(product.image);
-
-    const body = document.createElement("div");
-    body.className = "product-body";
-
-    const title = document.createElement("div");
-    title.className = "product-name";
-    title.textContent = product.name || "Unnamed Product";
-
-    const price = document.createElement("div");
-    price.className = "product-price";
-    price.textContent = "₹" + Number(product.price || 0).toFixed(2);
-    if (Number(product.originalPrice) > Number(product.price)) {
-      const old = document.createElement("s");
-      old.textContent = "₹" + Number(product.originalPrice).toFixed(2);
-      price.append(old);
-    }
-
-    const inStock = Number(product.stock ?? 0) > 0;
-    const meta = document.createElement("div");
-    meta.className = "product-meta";
-    meta.textContent = "Category: " + (product.category || "Other") +
-      " · Stock: " + Number(product.stock ?? 0) + " · " + (product.weight || "");
-
-    const actions = document.createElement("div");
-    actions.className = "actions";
-
-    const edit = document.createElement("button");
-    edit.type = "button";
-    edit.className = "btn light";
-    edit.textContent = "Edit";
-    edit.addEventListener("click", () => editProduct(product.id));
-
-    const stockBtn = document.createElement("button");
-    stockBtn.type = "button";
-    stockBtn.className = "btn light";
-    stockBtn.textContent = inStock ? "Stock khatam" : "Stock jodein";
-    stockBtn.addEventListener("click", () => quickStock(product));
-
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "btn red";
-    del.textContent = "Delete";
-    del.addEventListener("click", () => deleteProduct(product.id));
-
-    actions.append(edit, stockBtn, del);
-    body.append(title, price, meta);
-
-    if (product.description) {
-      const desc = document.createElement("p");
-      desc.className = "muted";
-      desc.textContent = product.description;
-      body.append(desc);
-    }
-
-    body.append(actions);
-    card.append(image, body);
-    list.append(card);
-  });
-}
-
-function editProduct(id) {
-  const product = myProducts.find(item => item.id === id);
-  if (!product) return showToast("Product nahi mila.");
-
-  editingProductId = product.id;
-  $("productName").value = product.name || "";
-  $("productPrice").value = product.price ?? "";
-  $("productOriginalPrice").value = Number(product.originalPrice) > 0 ? product.originalPrice : "";
-  $("productCategory").value = product.category || "Other";
-  $("productStock").value = Number(product.stock ?? 0);
-  $("productUnit").value = product.weight || "1 piece";
-  $("productDescription").value = product.description || "";
-
-  selectedImageData = "";
-  existingImageData = product.image || "";
-  $("productImage").value = "";
-
-  const preview = $("productImagePreview");
-  if (existingImageData) {
-    preview.src = safeImg(existingImageData);
-    preview.classList.remove("hidden");
-  } else {
-    preview.removeAttribute("src");
-    preview.classList.add("hidden");
-  }
-
-  $("formTitle").textContent = "✏️ Edit Product";
-  $("saveProductBtn").textContent = "Update Product";
-  $("cancelEditBtn").classList.remove("hidden");
-  $("productFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
 async function deleteProduct(id) {
   const product = myProducts.find(item => item.id === id);
   if (!product) return showToast("Product nahi mila.");
   if (!confirm('Kya "' + (product.name || "product") + '" delete karna hai?')) return;
   try {
     await deleteDoc(doc(db, "products", id));
-    if (editingProductId === id) resetProductForm(false);
     await loadMyProducts();
     showToast("Product delete ho gaya.");
   } catch (err) {
@@ -1362,8 +1842,18 @@ async function deleteProduct(id) {
   }
 }
 
-$("searchProducts").addEventListener("input", renderProducts);
-$("filterCategory").addEventListener("change", renderProducts);
+$("payFilter").addEventListener("change", renderPayments);
+
+/* ---------- Sab kuch dobara dikhao ---------- */
+function renderAll() {
+  renderTopbar();
+  renderDashboard();
+  renderOrders();
+  renderProductsTable();
+  renderInventory();
+  renderPayments();
+  renderSettings();
+}
 
 setAuthMode("login");
 </script>
