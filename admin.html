@@ -19,6 +19,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .container{width:min(1100px,94%);margin:24px auto}
 .card{background:white;border-radius:14px;padding:20px;box-shadow:0 3px 15px #0000000a;margin-bottom:20px}
 h1{font-size:24px;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 10px}
 .muted{color:#647067;font-size:13px;line-height:1.6}
 label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
 input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;background:white}
@@ -27,6 +28,9 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .light{background:#e8f5eb;color:#166534}
 .red{background:#fee2e2;color:#b91c1c}
 .form{display:grid;gap:14px;max-width:420px}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{border:1px solid #d5dfd6;background:#fff;color:#166534;border-radius:8px;padding:10px 16px;font-weight:bold}
+.tab.active{background:#15803d;color:#fff;border-color:#15803d}
 .toolbar{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .stat{background:#f6fbf6;padding:14px;border-radius:12px;border:1px solid #e5eee6}
@@ -41,8 +45,16 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .b-open{background:#dbeafe;color:#1e40af}
 .b-closed{background:#fee2e2;color:#b91c1c}
 .empty{text-align:center;padding:25px;color:#647067}
+.grid-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.crow{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px}
+.crow-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0;font-size:14px}
+.nums b{display:block;font-size:17px;color:#15803d}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hist{border-top:1px dashed #d5dfd6;margin-top:10px;padding-top:10px}
+.hist-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;font-size:14px;flex-wrap:wrap}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:99;max-width:90%}
-@media(max-width:640px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}}
+@media(max-width:640px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.grid-form{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -76,29 +88,77 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
   </section>
 
   <section id="panelSection" class="hidden">
-    <div class="card">
-      <h1>Dukaanon ki list</h1>
-      <p class="muted">Approve karne par dukaan products daal payegi aur customer ko dikhegi. Block karne par uske products customer ko dikhna band ho jaate hain.</p>
 
-      <div class="stats">
-        <div class="stat"><span class="muted">Kul dukaan</span><strong id="statTotal">0</strong></div>
-        <div class="stat"><span class="muted">Approval baaki</span><strong id="statPending">0</strong></div>
-        <div class="stat"><span class="muted">Approved</span><strong id="statApproved">0</strong></div>
-      </div>
-
-      <div class="toolbar">
-        <select id="filterStatus">
-          <option value="pending">Approval baaki</option>
-          <option value="approved">Approved</option>
-          <option value="all">Sab</option>
-        </select>
-        <select id="filterCity"></select>
-        <input id="searchInput" type="search" placeholder="Naam ya email se dhundhein...">
-      </div>
-
-      <div id="shopList"></div>
-      <div id="emptyList" class="empty hidden">Is filter me koi dukaan nahi hai.</div>
+    <div class="tabs">
+      <button id="tabShops" class="tab active" type="button">Dukaanein</button>
+      <button id="tabComm" class="tab" type="button">Commission</button>
     </div>
+
+    <!-- ===== Dukaanein ===== -->
+    <div id="paneShops">
+      <div class="card">
+        <h1>Dukaanon ki list</h1>
+        <p class="muted">Approve karne par dukaan products daal payegi aur customer ko dikhegi. Block karne par uske products customer ko dikhna band ho jaate hain.</p>
+
+        <div class="stats">
+          <div class="stat"><span class="muted">Kul dukaan</span><strong id="statTotal">0</strong></div>
+          <div class="stat"><span class="muted">Approval baaki</span><strong id="statPending">0</strong></div>
+          <div class="stat"><span class="muted">Approved</span><strong id="statApproved">0</strong></div>
+        </div>
+
+        <div class="toolbar">
+          <select id="filterStatus">
+            <option value="pending">Approval baaki</option>
+            <option value="approved">Approved</option>
+            <option value="all">Sab</option>
+          </select>
+          <select id="filterCity"></select>
+          <input id="searchInput" type="search" placeholder="Naam ya email se dhundhein...">
+        </div>
+
+        <div id="shopList"></div>
+        <div id="emptyList" class="empty hidden">Is filter me koi dukaan nahi hai.</div>
+      </div>
+    </div>
+
+    <!-- ===== Commission ===== -->
+    <div id="paneComm" class="hidden">
+      <div class="card">
+        <h3>💳 Aapka UPI ID (dukaanon ko dikhega)</h3>
+        <p class="muted">Dukaan wale isi UPI ID par hafte ka commission bhejenge. Apna asli UPI ID likhein (jaise name@upi).</p>
+        <div class="grid-form">
+          <div>
+            <label for="upiId">UPI ID</label>
+            <input id="upiId" maxlength="60" placeholder="name@upi">
+          </div>
+          <div>
+            <label for="upiName">Naam (UPI par jo dikhta hai)</label>
+            <input id="upiName" maxlength="60" placeholder="Kacha Bazar Express">
+          </div>
+          <button id="saveUpiBtn" class="btn green" type="button">Save</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h1>Commission / Settlement</h1>
+        <p class="muted">Har delivered order ka platform charge (₹30) commission hai. Dukaan se UPI me paisa milne par "Settlement mila" dabake rakam aur UPI ref likhein.</p>
+        <div class="stats">
+          <div class="stat"><span class="muted">Kul commission</span><strong id="cTotal">₹0</strong></div>
+          <div class="stat"><span class="muted">Ab tak mila</span><strong id="cPaid">₹0</strong></div>
+          <div class="stat"><span class="muted">Dena baaki (sab dukaan)</span><strong id="cDue">₹0</strong></div>
+        </div>
+        <div class="toolbar" style="grid-template-columns:1fr 2fr">
+          <select id="commFilter">
+            <option value="due">Jinka baaki hai</option>
+            <option value="all">Sab dukaan</option>
+          </select>
+          <input id="commSearch" type="search" placeholder="Dukaan ka naam dhundhein...">
+        </div>
+        <div id="commList"></div>
+        <div id="emptyComm" class="empty hidden">Koi dukaan nahi mili.</div>
+      </div>
+    </div>
+
   </section>
 </main>
 
@@ -110,7 +170,8 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, getDocs, updateDoc, collection
+  getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+  collection, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -133,6 +194,9 @@ const $ = id => document.getElementById(id);
 
 let shops = [];
 let emails = {};
+let deliveredOrders = [];
+let settlements = [];
+let openHistory = null;
 
 function showToast(message) {
   const toast = $("toast");
@@ -140,6 +204,21 @@ function showToast(message) {
   toast.style.display = "block";
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => toast.style.display = "none", 4000);
+}
+
+function money(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN");
+}
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
 function fillCityFilter() {
@@ -158,6 +237,7 @@ function fillCityFilter() {
 }
 fillCityFilter();
 
+/* ---------- Login ---------- */
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = $("loginBtn");
@@ -201,8 +281,25 @@ onAuthStateChanged(auth, async user => {
 
   $("deniedSection").classList.add("hidden");
   $("panelSection").classList.remove("hidden");
-  await loadShops();
+  await loadAll();
 });
+
+/* ---------- Tabs ---------- */
+function showTab(name) {
+  const shopsTab = name === "shops";
+  $("tabShops").classList.toggle("active", shopsTab);
+  $("tabComm").classList.toggle("active", !shopsTab);
+  $("paneShops").classList.toggle("hidden", !shopsTab);
+  $("paneComm").classList.toggle("hidden", shopsTab);
+}
+$("tabShops").addEventListener("click", () => showTab("shops"));
+$("tabComm").addEventListener("click", () => showTab("comm"));
+
+/* ---------- Data load ---------- */
+async function loadAll() {
+  await loadShops();
+  await loadCommissionData();
+}
 
 async function loadShops() {
   try {
@@ -218,27 +315,49 @@ async function loadShops() {
     shops = [];
     showToast("Dukaanein load nahi hui: " + (err.code || err.message));
   }
-  render();
+  renderShops();
 }
 
+async function loadCommissionData() {
+  try {
+    const [ordSnap, setSnap, platSnap] = await Promise.all([
+      getDocs(query(collection(db, "orders"), where("status", "==", "Delivered"))),
+      getDocs(collection(db, "settlements")),
+      getDoc(doc(db, "settings", "platform"))
+    ]);
+    deliveredOrders = ordSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    settlements = setSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    settlements.sort((a, b) => ms(b) - ms(a));
+
+    const plat = platSnap.exists() ? platSnap.data() : {};
+    $("upiId").value = plat.upiId || "";
+    $("upiName").value = plat.upiName || "";
+  } catch (err) {
+    deliveredOrders = [];
+    settlements = [];
+    showToast("Commission ka data load nahi hua: " + (err.code || err.message));
+  }
+  renderCommission();
+}
+
+function ms(x) {
+  return x.createdAt && typeof x.createdAt.toMillis === "function" ? x.createdAt.toMillis() : 0;
+}
 function createdMs(s) {
-  return s.createdAt && typeof s.createdAt.toMillis === "function" ? s.createdAt.toMillis() : 0;
+  return ms(s);
 }
-
 function createdText(s) {
   return s.createdAt && typeof s.createdAt.toDate === "function"
     ? s.createdAt.toDate().toLocaleDateString("en-IN")
     : "-";
 }
 
+/* ---------- Dukaanein ---------- */
 function badge(text, cls) {
-  const span = document.createElement("span");
-  span.className = "badge " + cls;
-  span.textContent = text;
-  return span;
+  return el("span", "badge " + cls, text);
 }
 
-function render() {
+function renderShops() {
   $("statTotal").textContent = shops.length;
   $("statPending").textContent = shops.filter(s => s.approved !== true).length;
   $("statApproved").textContent = shops.filter(s => s.approved === true).length;
@@ -263,46 +382,27 @@ function render() {
   $("emptyList").classList.toggle("hidden", visible.length > 0);
 
   visible.forEach(shop => {
-    const row = document.createElement("div");
-    row.className = "shop";
+    const row = el("div", "shop");
 
-    const info = document.createElement("div");
-    info.className = "shop-info";
-
-    const name = document.createElement("div");
-    name.className = "shop-name";
-    name.textContent = shop.name || "(naam nahi)";
-
-    const badges = document.createElement("div");
+    const info = el("div", "shop-info");
+    const badges = el("div");
     badges.style.margin = "6px 0";
     badges.append(
       badge(shop.approved === true ? "Approved" : "Approval baaki", shop.approved === true ? "b-ok" : "b-wait"),
       badge(shop.isOpen === false ? "Band" : "Khuli", shop.isOpen === false ? "b-closed" : "b-open")
     );
-
-    const meta = document.createElement("div");
-    meta.className = "shop-meta";
-    meta.textContent =
+    const meta = el("div", "shop-meta",
       "📍 " + (shop.city || "shehar nahi chuna") +
       " · ✉ " + (emails[shop.id] || "email abhi nahi (dukaan ke agle login par aayega)") +
       " · Bana: " + createdText(shop) +
-      " · ID: " + shop.id;
+      " · ID: " + shop.id);
+    info.append(el("div", "shop-name", shop.name || "(naam nahi)"), badges, meta);
 
-    info.append(name, badges, meta);
-
-    const actions = document.createElement("div");
-    const approve = document.createElement("button");
+    const actions = el("div");
+    const approve = el("button", "btn " + (shop.approved === true ? "red" : "green"),
+      shop.approved === true ? "Block karein" : "Approve karein");
     approve.type = "button";
-
-    if (shop.approved === true) {
-      approve.className = "btn red";
-      approve.textContent = "Block karein";
-      approve.addEventListener("click", () => setApproved(shop, false, approve));
-    } else {
-      approve.className = "btn green";
-      approve.textContent = "Approve karein";
-      approve.addEventListener("click", () => setApproved(shop, true, approve));
-    }
+    approve.addEventListener("click", () => setApproved(shop, shop.approved !== true, approve));
     actions.append(approve);
 
     row.append(info, actions);
@@ -317,7 +417,7 @@ async function setApproved(shop, value, button) {
     await updateDoc(doc(db, "shops", shop.id), { approved: value });
     shop.approved = value;
     showToast(value ? "Dukaan approve ho gayi." : "Dukaan block ho gayi.");
-    render();
+    renderShops();
   } catch (err) {
     showToast("Badlav nahi hua: " + (err.code || err.message));
   } finally {
@@ -325,9 +425,165 @@ async function setApproved(shop, value, button) {
   }
 }
 
-$("filterStatus").addEventListener("change", render);
-$("filterCity").addEventListener("change", render);
-$("searchInput").addEventListener("input", render);
+$("filterStatus").addEventListener("change", renderShops);
+$("filterCity").addEventListener("change", renderShops);
+$("searchInput").addEventListener("input", renderShops);
+
+/* ---------- UPI ID save ---------- */
+$("saveUpiBtn").addEventListener("click", async () => {
+  const upiId = $("upiId").value.trim();
+  const upiName = $("upiName").value.trim();
+  if (!/^[A-Za-z0-9._\-]{2,}@[A-Za-z0-9]{2,}$/.test(upiId)) {
+    return showToast("UPI ID sahi nahi hai (jaise name@upi).");
+  }
+  const btn = $("saveUpiBtn");
+  btn.disabled = true;
+  try {
+    await setDoc(doc(db, "settings", "platform"), {
+      upiId: upiId,
+      upiName: upiName,
+      updatedAt: serverTimestamp()
+    });
+    showToast("UPI ID save ho gaya.");
+  } catch (err) {
+    showToast("Save nahi hua: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ---------- Commission ---------- */
+function shopCommission(shopId) {
+  const orders = deliveredOrders.filter(o => o.shopId === shopId);
+  const earned = round2(orders.reduce((s, o) => s + Number(o.platformCharge || 0), 0));
+  const mine = settlements.filter(s => s.shopId === shopId);
+  const paid = round2(mine.reduce((s, x) => s + Number(x.amount || 0), 0));
+  return { count: orders.length, earned: earned, paid: paid, due: round2(earned - paid), history: mine };
+}
+
+function renderCommission() {
+  const rows = shops.map(shop => ({ shop: shop, c: shopCommission(shop.id) }));
+
+  const totalEarned = round2(rows.reduce((s, r) => s + r.c.earned, 0));
+  const totalPaid = round2(rows.reduce((s, r) => s + r.c.paid, 0));
+  $("cTotal").textContent = money(totalEarned);
+  $("cPaid").textContent = money(totalPaid);
+  $("cDue").textContent = money(totalEarned - totalPaid);
+
+  const filter = $("commFilter").value;
+  const term = $("commSearch").value.trim().toLowerCase();
+
+  const visible = rows.filter(r => {
+    if (term && !String(r.shop.name || "").toLowerCase().includes(term)) return false;
+    if (filter === "due") return r.c.due > 0;
+    return r.c.earned > 0 || r.c.paid > 0 || true;
+  }).sort((a, b) => b.c.due - a.c.due);
+
+  const list = $("commList");
+  list.replaceChildren();
+  $("emptyComm").classList.toggle("hidden", visible.length > 0);
+
+  visible.forEach(r => {
+    const box = el("div", "crow");
+
+    const top = el("div", "crow-top");
+    const name = el("div");
+    name.append(el("div", "shop-name", r.shop.name || "(naam nahi)"),
+      el("div", "shop-meta", "📍 " + (r.shop.city || "-") + " · ✉ " + (emails[r.shop.id] || "-")));
+
+    const actions = el("div", "actions");
+    const settle = el("button", "btn green", "Settlement mila");
+    settle.type = "button";
+    settle.addEventListener("click", () => addSettlement(r.shop, r.c.due, settle));
+    const hist = el("button", "btn light", openHistory === r.shop.id ? "History band" : "History");
+    hist.type = "button";
+    hist.addEventListener("click", () => {
+      openHistory = openHistory === r.shop.id ? null : r.shop.id;
+      renderCommission();
+    });
+    actions.append(settle, hist);
+    top.append(name, actions);
+
+    const nums = el("div", "nums");
+    [["Delivered orders", String(r.c.count)], ["Kul commission", money(r.c.earned)],
+     ["Mila", money(r.c.paid)], [r.c.due < 0 ? "Advance" : "Dena baaki", money(Math.abs(r.c.due))]]
+      .forEach(([label, value]) => {
+        const cell = el("div");
+        cell.append(el("span", "muted", label), el("b", "", value));
+        nums.append(cell);
+      });
+
+    box.append(top, nums);
+
+    if (openHistory === r.shop.id) {
+      const hbox = el("div", "hist");
+      if (r.c.history.length === 0) {
+        hbox.append(el("div", "muted", "Abhi koi settlement darj nahi hui."));
+      } else {
+        r.c.history.forEach(s => {
+          const hr = el("div", "hist-row");
+          const date = s.createdAt && typeof s.createdAt.toDate === "function"
+            ? s.createdAt.toDate().toLocaleString("en-IN") : "-";
+          hr.append(el("span", "", date + " · " + money(s.amount) + (s.note ? " · " + s.note : "")));
+          const del = el("button", "btn red", "Hatayein");
+          del.type = "button";
+          del.addEventListener("click", () => removeSettlement(s, del));
+          hr.append(del);
+          hbox.append(hr);
+        });
+      }
+      box.append(hbox);
+    }
+
+    list.append(box);
+  });
+}
+
+async function addSettlement(shop, due, button) {
+  const defaultValue = due > 0 ? String(due) : "";
+  const raw = prompt('"' + (shop.name || "dukaan") + '" se kitna rupaya mila (UPI se)?', defaultValue);
+  if (raw === null) return;
+  const amount = round2(Number(raw));
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+    return showToast("Sahi rakam likhein (0 se zyada).");
+  }
+  const noteRaw = prompt("UPI reference number / note (optional)", "");
+  const note = (noteRaw || "").trim().slice(0, 100);
+
+  button.disabled = true;
+  try {
+    await addDoc(collection(db, "settlements"), {
+      shopId: shop.id,
+      amount: amount,
+      note: note,
+      createdAt: serverTimestamp(),
+      createdBy: auth.currentUser.uid
+    });
+    showToast("Settlement darj ho gayi: " + money(amount));
+    await loadCommissionData();
+  } catch (err) {
+    showToast("Darj nahi hui: " + (err.code || err.message));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function removeSettlement(s, button) {
+  if (!confirm(money(s.amount) + " ki ye entry hatayein? Dukaan ka dena baaki wapas badh jayega.")) return;
+  button.disabled = true;
+  try {
+    await deleteDoc(doc(db, "settlements", s.id));
+    showToast("Entry hata di gayi.");
+    await loadCommissionData();
+  } catch (err) {
+    showToast("Hata nahi payi: " + (err.code || err.message));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("commFilter").addEventListener("change", renderCommission);
+$("commSearch").addEventListener("input", renderCommission);
 </script>
 </body>
 </html>
