@@ -53,6 +53,8 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .hist{border-top:1px dashed #d5dfd6;margin-top:10px;padding-top:10px}
 .hist-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;font-size:14px;flex-wrap:wrap}
+.uidbox{background:#f3f8f4;border:1px dashed #15803d;border-radius:8px;padding:10px 12px;font-weight:bold;overflow-wrap:anywhere;margin-bottom:12px;font-size:14px}
+.steps{line-height:1.9;font-size:14px;padding-left:20px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:99;max-width:90%}
 @media(max-width:640px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.grid-form{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}}
 </style>
@@ -84,7 +86,24 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 
   <section id="deniedSection" class="card hidden">
     <h1>Access nahi hai</h1>
-    <p class="muted">Ye account admin nahi hai. Logout karke sahi admin account se login karein.</p>
+    <p class="muted">Login ho gaya, par ye account abhi admin nahi hai.</p>
+    <p id="deniedReason" class="muted" style="color:#92400e"></p>
+
+    <label>Aapka email (jis se login kiya)</label>
+    <div id="myEmail" class="uidbox"></div>
+    <label>Aapka UID (ye Firestore me Document ID banega)</label>
+    <div id="myUid" class="uidbox"></div>
+    <button id="copyUidBtn" class="btn green" type="button">UID copy karein</button>
+
+    <h3 style="margin-top:20px">Admin banane ke steps</h3>
+    <ol class="steps">
+      <li>Upar wala <strong>UID copy</strong> karein.</li>
+      <li>Firebase console → <strong>Firestore Database → Data</strong>.</li>
+      <li><strong>Start collection</strong> (ya <code>admins</code> pehle se hai to <strong>Add document</strong>). Collection ID: <code>admins</code></li>
+      <li><strong>Document ID</strong> me copy kiya hua UID paste karein (Auto-ID nahi).</li>
+      <li>Field: <code>role</code> (string) = <code>admin</code>. <strong>Save</strong>.</li>
+      <li>Is page par <strong>Logout</strong> karke dobara login karein.</li>
+    </ol>
   </section>
 
   <section id="panelSection" class="hidden">
@@ -197,6 +216,7 @@ let emails = {};
 let deliveredOrders = [];
 let settlements = [];
 let openHistory = null;
+let myUidValue = "";
 
 function showToast(message) {
   const toast = $("toast");
@@ -253,6 +273,15 @@ $("loginForm").addEventListener("submit", async e => {
 
 $("logoutBtn").addEventListener("click", () => signOut(auth));
 
+$("copyUidBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(myUidValue);
+    showToast("UID copy ho gaya.");
+  } catch (e) {
+    showToast("Copy nahi hua. UID ko dabakar select karke copy karein.");
+  }
+});
+
 onAuthStateChanged(auth, async user => {
   if (!user) {
     $("loginSection").classList.remove("hidden");
@@ -266,14 +295,25 @@ onAuthStateChanged(auth, async user => {
   $("logoutBtn").classList.remove("hidden");
 
   let isAdmin = false;
+  let reason = "";
   try {
     const snap = await getDoc(doc(db, "admins", user.uid));
     isAdmin = snap.exists();
+    if (!isAdmin) {
+      reason = "Firestore ke 'admins' collection me is UID ka document nahi mila. Niche ke steps se banayein.";
+    }
   } catch (err) {
     isAdmin = false;
+    reason = (err && err.code === "permission-denied")
+      ? "Rules me 'admins' ka hissa publish nahi hua hai. Pehle poore Firestore rules paste karke Publish karein."
+      : "Admin check nahi ho paaya: " + ((err && (err.code || err.message)) || "kuch galat hua");
   }
 
   if (!isAdmin) {
+    myUidValue = user.uid;
+    $("myEmail").textContent = user.email || "-";
+    $("myUid").textContent = user.uid;
+    $("deniedReason").textContent = reason;
     $("deniedSection").classList.remove("hidden");
     $("panelSection").classList.add("hidden");
     return;
@@ -310,7 +350,7 @@ async function loadShops() {
     shops = shopSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     emails = {};
     privSnap.docs.forEach(d => { emails[d.id] = d.data().email || ""; });
-    shops.sort((a, b) => createdMs(b) - createdMs(a));
+    shops.sort((a, b) => ms(b) - ms(a));
   } catch (err) {
     shops = [];
     showToast("Dukaanein load nahi hui: " + (err.code || err.message));
@@ -343,9 +383,7 @@ async function loadCommissionData() {
 function ms(x) {
   return x.createdAt && typeof x.createdAt.toMillis === "function" ? x.createdAt.toMillis() : 0;
 }
-function createdMs(s) {
-  return ms(s);
-}
+
 function createdText(s) {
   return s.createdAt && typeof s.createdAt.toDate === "function"
     ? s.createdAt.toDate().toLocaleDateString("en-IN")
@@ -476,7 +514,7 @@ function renderCommission() {
   const visible = rows.filter(r => {
     if (term && !String(r.shop.name || "").toLowerCase().includes(term)) return false;
     if (filter === "due") return r.c.due > 0;
-    return r.c.earned > 0 || r.c.paid > 0 || true;
+    return true;
   }).sort((a, b) => b.c.due - a.c.due);
 
   const list = $("commList");
