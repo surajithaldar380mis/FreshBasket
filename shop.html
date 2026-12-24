@@ -17,7 +17,7 @@
 :root{--g:#15803d;--g2:#166534;--gl:#e8f5eb;--bg:#f3f6f4;--line:#e3e9e5;--txt:#17251b;--mut:#647067;--red:#b91c1c;--redl:#fee2e2;--amb:#92400e;--ambl:#fef3c7}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--txt)}
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
@@ -26,8 +26,9 @@ h2{font-size:18px;margin:0 0 12px}
 h3{font-size:15px;margin:0 0 10px}
 .muted{color:var(--mut);font-size:13px;line-height:1.6}
 label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
-input,select{width:100%;padding:11px 12px;border:1px solid #d5dfd6;border-radius:8px;background:#fff}
-input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px #dcfce7}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d5dfd6;border-radius:8px;background:#fff}
+textarea{resize:vertical;min-height:90px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px #dcfce7}
 .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:bold;font-size:14px}
 .green{background:var(--g);color:#fff}
 .light{background:var(--gl);color:var(--g2)}
@@ -38,6 +39,8 @@ input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px
 .full{grid-column:1/-1}
 .notice{background:#eff6ff;color:#1e40af;padding:12px;border-radius:10px;font-size:13px;line-height:1.6;margin:0 0 16px}
 .warn{background:var(--ambl);color:var(--amb)}
+.lock{background:var(--redl);color:#991b1c}
+.notice .btn{margin-left:8px}
 .empty{text-align:center;padding:26px;color:var(--mut);font-size:14px}
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:bold;background:var(--gl);color:var(--g2)}
 .badge.new{background:var(--ambl);color:var(--amb)}
@@ -45,6 +48,8 @@ input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px
 .badge.low{background:var(--ambl);color:var(--amb)}
 .badge.out{background:var(--redl);color:var(--red)}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:#fff;padding:12px 18px;border-radius:9px;display:none;z-index:200;max-width:90%}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:normal;font-size:14px;line-height:1.6}
+.check input{width:auto;margin-top:4px}
 
 /* ---------- Login ---------- */
 .auth-wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
@@ -140,6 +145,24 @@ input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px
 .upi-id{background:#f3f8f4;border:1px dashed var(--g);border-radius:8px;padding:8px 12px;font-weight:bold;overflow-wrap:anywhere}
 a.btn{text-decoration:none;display:inline-block}
 
+/* ---------- Support / Updates ---------- */
+details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fbfdfb}
+summary{cursor:pointer;font-weight:bold;font-size:14px}
+details p{margin:8px 0 0}
+.ticket{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.ticket .info{min-width:0;flex:1 1 220px}
+.bubble{max-width:85%;padding:10px 12px;border-radius:12px;margin-bottom:10px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble small{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+.bubble.shop{background:var(--gl);margin-left:auto}
+.bubble.admin{background:#f1f5f9}
+.update{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.update h3{margin:0 0 4px}
+.update p{margin:8px 0 0;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.hint{background:#f4faf5;border:1px solid #cfe8d4;border-radius:10px;padding:12px;font-size:14px;line-height:1.7}
+.hint div{margin-top:6px}
+.hint .good{color:var(--g2)}
+.hint .bad{color:var(--amb)}
+
 /* ---------- Modal ---------- */
 .modal{position:fixed;inset:0;background:#0007;z-index:100;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px}
 .modal-box{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:640px}
@@ -183,6 +206,7 @@ h1{font-size:21px}
       <li>Products aur stock khud manage karein</li>
       <li>Naye order ki awaaz aur live alert</li>
       <li>Aaj ki bikri aur cash ka hisaab ek jagah</li>
+      <li>Sirf wahi dukaan jud sakti hai jo apne customers tak <strong>khud delivery</strong> kar sake</li>
     </ul>
   </div>
   <div class="auth-form">
@@ -203,6 +227,12 @@ h1{font-size:21px}
           <label for="shopCityInput">Shehar (City) *</label>
           <select id="shopCityInput"></select>
           <p class="muted">Ek dukaan sirf ek shehar me bech sakti hai. Chunne ke baad shehar badla nahi ja sakta.</p>
+        </div>
+        <div id="shopDeliveryWrap" class="full hidden">
+          <label class="check">
+            <input id="deliveryAgreeSignup" type="checkbox">
+            <span>Main samajhta/samajhti hoon ki Kacha Bazar Express par <strong>sirf wahi dukaan bech sakti hai jo apne customers tak khud delivery kar sake</strong>. Mere dukaan ke orders ki delivery main khud karunga/karungi.</span>
+          </label>
         </div>
         <div class="full">
           <label for="emailInput">Email *</label>
@@ -239,6 +269,8 @@ h1{font-size:21px}
       <button type="button" data-view="inventory">🗃 Inventory</button>
       <button type="button" data-view="payments">💰 Payments</button>
       <button type="button" data-view="commission">💸 Commission</button>
+      <button type="button" data-view="updates">📢 Updates <span id="navUpdBadge" class="pill hidden">0</span></button>
+      <button type="button" data-view="support">🛟 Support</button>
       <button type="button" data-view="settings">⚙️ Settings</button>
     </nav>
     <div class="side-foot">
@@ -260,7 +292,9 @@ h1{font-size:21px}
 
     <main class="content">
 
-      <!-- Guard: shehar / approval -->
+      <div id="lockBanner" class="notice lock hidden"></div>
+
+      <!-- Guard: shehar / delivery vaada / approval -->
       <div id="guard" class="hidden">
         <div id="cityCard" class="card hidden">
           <h2>📍 Apna shehar chunein</h2>
@@ -270,8 +304,19 @@ h1{font-size:21px}
             <div class="full"><button id="saveCityBtn" class="btn green" type="button">Shehar Save Karein</button></div>
           </div>
         </div>
+
+        <div id="deliveryCard" class="card hidden">
+          <h2>🚚 Khud delivery ka vaada</h2>
+          <p class="muted">Kacha Bazar Express par <strong>sirf wahi dukaan bech sakti hai jo apne customers tak khud delivery kar sake</strong>. Hum delivery nahi karte. Customer ke order ki delivery dukaan wala khud karta hai, aur customer se cash bhi wahi leta hai. Is vaade ke bina aapki dukaan orders nahi le sakti.</p>
+          <label class="check" style="margin:12px 0">
+            <input id="deliveryAgree" type="checkbox">
+            <span>Main vaada karta/karti hoon ki mere dukaan ke orders ki delivery main khud karunga/karungi.</span>
+          </label>
+          <button id="saveDeliveryBtn" class="btn green" type="button">Main sehmat hoon</button>
+        </div>
+
         <div id="pendingNotice" class="notice warn hidden">
-          Aapki shop abhi <strong>approval ke liye pending</strong> hai. Approve hone ke baad hi aap products add kar payenge aur orders le payenge.
+          Aapki shop abhi <strong>approval ke liye pending</strong> hai. Approve hone ke baad hi aap products add kar payenge aur orders le payenge. Koi sawaal ho to <strong>Support</strong> section se poochein.
           <div class="actions" style="margin-top:10px">
             <button id="refreshStatusBtn" class="btn light" type="button">Status dobara check karein</button>
           </div>
@@ -317,7 +362,7 @@ h1{font-size:21px}
           <h1 style="margin:0">Orders</h1>
           <button class="btn light sound-btn" type="button">🔔 Awaaz: ON</button>
         </div>
-        <p class="muted">Naya order aate hi yahan apne aap dikhega, aur awaaz aayegi. Is page ko khula rakhein.</p>
+        <p class="muted">Naya order aate hi yahan apne aap dikhega, aur awaaz aayegi. Is page ko khula rakhein. Delivery aapko khud karni hai.</p>
         <div class="subtabs" id="orderTabs"></div>
         <div style="max-width:220px;margin-bottom:14px">
           <select id="orderDay" aria-label="Din ke hisaab se filter">
@@ -397,6 +442,10 @@ h1{font-size:21px}
         <h1>Commission / Dena baaki</h1>
         <p class="muted">Har <strong>delivered</strong> order par platform charge (<strong>₹30</strong>) Kacha Bazar Express ka commission hai. Ye customer se cash me aapko milta hai, aur har hafte (Sunday tak) UPI se humein bhejna hai.</p>
 
+        <div class="notice warn">
+          <strong>Zaroori niyam:</strong> agar pichle hafton ka commission baaki rahe, to <strong>Monday ke 1 din baad (Tuesday se)</strong> aapki dukaan apne aap band ho jayegi aur naye orders nahi le payegi. Payment bhejne ke baad admin ke "Settlement mila" darj karte hi dukaan <strong>apne aap wapas chalu</strong> ho jayegi.
+        </div>
+
         <div class="stats-inline">
           <div class="metric"><span>Delivered orders</span><strong id="commCount">0</strong></div>
           <div class="metric"><span>Kul commission</span><strong id="commTotal">₹0</strong></div>
@@ -408,12 +457,76 @@ h1{font-size:21px}
           <h3>💳 Settlement kaise karein</h3>
           <p id="payBoxText" class="muted" style="font-size:14px"></p>
           <div id="upiBox" class="upi-line"></div>
-          <p class="muted" style="margin-top:12px">Paisa bhejne ke baad UPI ka reference number (transaction ID) admin ko batayein. Admin entry karenge, tab "Ab tak diya" me judega aur dena baaki kam hoga.</p>
+          <p class="muted" style="margin-top:12px">Paisa bhejne ke baad UPI ka reference number (transaction ID) admin ko Support me bhejein. Admin entry karenge, tab "Ab tak diya" me judega aur dena baaki kam hoga.</p>
         </div>
 
         <div class="subtabs" id="commTabs"></div>
         <div id="commTable" class="table"></div>
         <div id="emptyComm" class="empty hidden"></div>
+      </section>
+
+      <!-- ===== Updates ===== -->
+      <section id="view-updates" class="view hidden">
+        <h1>Updates</h1>
+        <p class="muted">Kacha Bazar Express ki taraf se naye niyam, naye features aur zaroori suchna yahan dikhti hai.</p>
+        <div id="updatesList"></div>
+        <div id="emptyUpdates" class="empty hidden">Abhi koi update nahi hai.</div>
+      </section>
+
+      <!-- ===== Support ===== -->
+      <section id="view-support" class="view hidden">
+        <h1>Support</h1>
+
+        <div class="card">
+          <h3>❓ Aam sawaal</h3>
+          <div id="faqList"></div>
+        </div>
+
+        <div class="card">
+          <h3>✉️ Nayi query bhejein</h3>
+          <div class="form-grid">
+            <div>
+              <label for="ticketCategory">Vishay</label>
+              <select id="ticketCategory">
+                <option value="Order">Order</option>
+                <option value="Payment">Payment / Commission</option>
+                <option value="Product">Product / Stock</option>
+                <option value="Account">Account / Login</option>
+                <option value="Delivery">Delivery</option>
+                <option value="Other">Doosra</option>
+              </select>
+            </div>
+            <div>
+              <label for="ticketSubject">Subject</label>
+              <input id="ticketSubject" maxlength="100" placeholder="Chhoti line me samasya likhein">
+            </div>
+            <div class="full">
+              <label for="ticketMessage">Aapka sandesh</label>
+              <textarea id="ticketMessage" maxlength="1000" placeholder="Poori baat likhein. Payment ho to UPI reference number bhi likhein."></textarea>
+            </div>
+            <div class="full"><button id="sendTicketBtn" class="btn green" type="button">Query Bhejein</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📨 Meri queries</h3>
+          <div id="ticketList"></div>
+          <div id="emptyTickets" class="empty hidden">Abhi aapne koi query nahi bheji hai.</div>
+        </div>
+
+        <div id="threadCard" class="card hidden">
+          <div class="row-between">
+            <div>
+              <h3 id="threadTitle" style="margin:0"></h3>
+              <div id="threadMeta" class="muted"></div>
+            </div>
+            <button id="closeThreadBtn" class="btn light" type="button">✕ Band karein</button>
+          </div>
+          <div id="threadMessages" style="margin:14px 0"></div>
+          <label for="threadReply">Jawab likhein</label>
+          <textarea id="threadReply" maxlength="1000"></textarea>
+          <div style="margin-top:10px"><button id="sendReplyBtn" class="btn green" type="button">Bhejein</button></div>
+        </div>
       </section>
 
       <!-- ===== Settings ===== -->
@@ -431,6 +544,7 @@ h1{font-size:21px}
             <div class="full"><button id="saveNameBtn" class="btn green" type="button">Naam Save Karein</button></div>
             <div><label>Email</label><div id="setEmail" class="muted"></div></div>
             <div><label>Shehar</label><div id="setCity" class="muted"></div></div>
+            <div class="full"><label>Khud delivery ka vaada</label><div id="setDelivery" class="muted"></div></div>
           </div>
         </div>
 
@@ -493,6 +607,7 @@ h1{font-size:21px}
           <option value="1 pack">Pack</option><option value="1 Dozen">Dozen</option>
         </select>
       </div>
+      <div id="priceHint" class="full hint hidden"></div>
       <div class="full">
         <label for="productImage">Product Photo</label>
         <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
@@ -521,7 +636,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-  collection, query, where, getDocs, onSnapshot, serverTimestamp
+  collection, query, where, orderBy, limit, getDocs, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -551,24 +666,50 @@ const CANCEL_REASONS = [
   "Doosra karan"
 ];
 const VIEW_TITLES = {
-  dashboard: "Dashboard", orders: "Orders", products: "Products",
-  inventory: "Inventory", payments: "Payments", commission: "Commission", settings: "Settings"
+  dashboard: "Dashboard", orders: "Orders", products: "Products", inventory: "Inventory",
+  payments: "Payments", commission: "Commission", updates: "Updates", support: "Support", settings: "Settings"
+};
+const OPEN_WHEN_NOT_READY = ["settings", "support", "updates"];
+const CATEGORY_LABELS = {
+  Order: "Order", Payment: "Payment / Commission", Product: "Product / Stock",
+  Account: "Account / Login", Delivery: "Delivery", Other: "Doosra"
 };
 const LOW_STOCK = 5;
 const BASE_TITLE = "Kacha Bazar Express Seller Panel";
 const SOUND_KEY = "kbeShopSound";
+const UPD_KEY = "kbeUpdatesSeen";
 const DAY = 86400000;
+const IST_MS = 19800000;
+const GRACE_DAYS = 1; /* Monday ke kitne din baad lock lage (1 = Tuesday se) */
+
+const FAQ = [
+  ["Order kaise confirm karein?", "Orders section me 'Naye' tab kholein, order ka status 'Confirmed' chunein aur Update dabayein. Confirm karte hi stock apne aap ghat jata hai."],
+  ["Commission kitna aur kab dena hai?", "Har delivered order par ₹30 (platform charge). Har hafte (Somvaar se Ravivaar) ka hisaab Sunday tak UPI se bhejna hai. Commission section me UPI ID aur dena baaki dikhta hai."],
+  ["Payment nahi diya to kya hoga?", "Agar pichle hafton ka commission baaki rahe, to Monday ke 1 din baad (Tuesday se) dukaan apne aap band ho jati hai aur naye orders nahi leti. Payment bhejne ke baad admin 'Settlement mila' darj karte hi dukaan apne aap wapas chalu ho jati hai."],
+  ["Delivery kaun karega?", "Delivery dukaan wala khud karta hai. Customer ke address par saaman pahunchana aur cash lena aapki zimmedari hai."],
+  ["Stock kaise badlein?", "Inventory section me product ke saamne number badal ke Save dabayein. Stock khatam ho to 'Khatam' dabayein."],
+  ["Dukaan band ya khuli kaise karein?", "Upar bar me 'Dukaan Khuli / Band' ka button dabayein. Band hone par customer products dekh sakta hai par order nahi kar sakta."],
+  ["Password bhool gaya/gayi.", "Login page par 'Password bhool gaye?' dabayein. Email par naya password banane ka link aayega."],
+  ["Shehar badalna hai.", "Shehar ek baar chunne ke baad badla nahi ja sakta. Zaroorat ho to Support me query bhejein."]
+];
 
 let currentUser = null;
 let currentShop = null;
 let shopDocExists = false;
 let hasCity = false;
+let hasDelivery = false;
 let approved = false;
 let shopReady = false;
 let myProducts = [];
 let myOrders = [];
 let settlements = [];
+let announcements = [];
+let tickets = [];
+let threadMessages = [];
+let openTicketId = null;
 let platform = { upiId: "", upiName: "" };
+let market = [];
+let marketAt = 0;
 let editingProductId = null;
 let selectedImageData = "";
 let existingImageData = "";
@@ -576,7 +717,15 @@ let authMode = "login";
 let suppressAuth = false;
 let unsubscribeOrders = null;
 let unsubscribeSettlements = null;
+let unsubscribeShop = null;
+let unsubscribeTickets = null;
+let unsubscribeThread = null;
+let unsubscribeUpdates = null;
+let ordersLoaded = false;
+let settlementsLoaded = false;
 let firstOrdersSnapshot = true;
+let lockWriting = false;
+let lockTimer = null;
 let currentView = "dashboard";
 let orderTab = "new";
 let orderDay = "all";
@@ -617,7 +766,19 @@ function el(tag, className, text) {
 }
 
 function fmtDay(ms) {
-  return new Date(ms).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  return new Date(ms).toLocaleDateString("en-IN", { day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
+}
+
+function tsMs(x) {
+  return x && x.createdAt && typeof x.createdAt.toMillis === "function" ? x.createdAt.toMillis() : Date.now();
+}
+
+function fmtDateTime(ts) {
+  return ts && typeof ts.toDate === "function" ? ts.toDate().toLocaleString("en-IN") : "abhi";
+}
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
 }
 
 function fillCitySelect(select, placeholder) {
@@ -712,6 +873,7 @@ function setAuthMode(mode) {
   $("tabSignup").classList.toggle("active", signup);
   $("shopNameWrap").classList.toggle("hidden", !signup);
   $("shopCityWrap").classList.toggle("hidden", !signup);
+  $("shopDeliveryWrap").classList.toggle("hidden", !signup);
   $("authTitle").textContent = signup ? "Nayi Shop Banayein" : "Seller Login";
   $("authHelp").textContent = signup
     ? "Shop ka naam, shehar, email aur password daalein. Account banne ke baad approval ka intezaar karna hoga."
@@ -742,6 +904,10 @@ $("authForm").addEventListener("submit", async event => {
         showToast("Shehar chunein.");
         return;
       }
+      if (!$("deliveryAgreeSignup").checked) {
+        showToast("Khud delivery ke vaade ka box tick karna zaroori hai.");
+        return;
+      }
       suppressAuth = true;
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await setDoc(doc(db, "shops", cred.user.uid), {
@@ -749,6 +915,8 @@ $("authForm").addEventListener("submit", async event => {
         city: city,
         approved: false,
         isOpen: true,
+        selfDelivery: true,
+        deliveryAgreedAt: serverTimestamp(),
         createdAt: serverTimestamp()
       });
       suppressAuth = false;
@@ -793,7 +961,7 @@ onAuthStateChanged(auth, user => {
   }
 });
 
-function stopLive() {
+function stopCommerceLive() {
   if (unsubscribeOrders) {
     unsubscribeOrders();
     unsubscribeOrders = null;
@@ -804,18 +972,36 @@ function stopLive() {
   }
   myOrders = [];
   settlements = [];
+  ordersLoaded = false;
+  settlementsLoaded = false;
   updateTitle(0);
 }
 
+function stopAuxLive() {
+  [unsubscribeShop, unsubscribeTickets, unsubscribeThread, unsubscribeUpdates].forEach(u => { if (u) u(); });
+  unsubscribeShop = null;
+  unsubscribeTickets = null;
+  unsubscribeThread = null;
+  unsubscribeUpdates = null;
+  tickets = [];
+  announcements = [];
+  threadMessages = [];
+  openTicketId = null;
+}
+
 function showLogin() {
-  stopLive();
+  stopCommerceLive();
+  stopAuxLive();
   currentUser = null;
   currentShop = null;
   shopDocExists = false;
   hasCity = false;
+  hasDelivery = false;
   approved = false;
   shopReady = false;
   myProducts = [];
+  market = [];
+  marketAt = 0;
   $("appShell").classList.add("hidden");
   $("authView").classList.remove("hidden");
   $("authForm").reset();
@@ -837,14 +1023,15 @@ $("overlay").addEventListener("click", closeSidebar);
 
 function showView(name) {
   if (!VIEW_TITLES[name]) name = "dashboard";
-  if (!shopReady && name !== "settings") {
-    showToast(!hasCity ? "Pehle apna shehar chunein." : "Approval ke baad ye section khulega.");
+  if (!shopReady && !OPEN_WHEN_NOT_READY.includes(name)) {
+    showToast(!hasCity ? "Pehle apna shehar chunein." : (!hasDelivery ? "Pehle khud delivery ka vaada karein." : "Approval ke baad ye section khulega."));
     name = "settings";
   }
   currentView = name;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== "view-" + name));
   document.querySelectorAll("#nav [data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
   $("viewTitle").textContent = VIEW_TITLES[name];
+  if (name === "updates") markUpdatesSeen();
   closeSidebar();
   window.scrollTo(0, 0);
 }
@@ -897,6 +1084,25 @@ async function loadPlatform() {
   }
 }
 
+function applyShopFlags() {
+  hasCity = !!currentShop.city;
+  approved = currentShop.approved === true;
+  hasDelivery = currentShop.selfDelivery === true;
+  shopReady = approved && hasCity && hasDelivery;
+
+  $("guard").classList.toggle("hidden", shopReady);
+  $("cityCard").classList.toggle("hidden", hasCity);
+  $("deliveryCard").classList.toggle("hidden", hasDelivery);
+  $("pendingNotice").classList.toggle("hidden", approved);
+
+  if (shopReady) {
+    startOrders();
+    startSettlements();
+  } else {
+    stopCommerceLive();
+  }
+}
+
 async function loadShopStatus(user) {
   const snap = await getDoc(doc(db, "shops", user.uid));
   shopDocExists = snap.exists();
@@ -914,20 +1120,20 @@ async function loadShopStatus(user) {
     // zaroori nahi, agli baar dobara koshish hogi
   }
 
-  hasCity = !!currentShop.city;
-  approved = currentShop.approved === true;
-  shopReady = approved && hasCity;
+  applyShopFlags();
+}
 
-  $("guard").classList.toggle("hidden", shopReady);
-  $("cityCard").classList.toggle("hidden", hasCity);
-  $("pendingNotice").classList.toggle("hidden", approved);
-
-  if (shopReady) {
-    startOrders();
-    startSettlements();
-  } else {
-    stopLive();
-  }
+function startShopWatch() {
+  if (unsubscribeShop || !currentUser) return;
+  unsubscribeShop = onSnapshot(doc(db, "shops", currentUser.uid), snap => {
+    if (!snap.exists()) return;
+    const wasReady = shopReady;
+    currentShop = snap.data();
+    shopDocExists = true;
+    applyShopFlags();
+    if (!wasReady && shopReady && currentView === "settings") showView("dashboard");
+    renderAll();
+  }, () => {});
 }
 
 async function openDashboard(user) {
@@ -937,6 +1143,9 @@ async function openDashboard(user) {
   $("authView").classList.add("hidden");
   $("appShell").classList.remove("hidden");
   await loadMyProducts();
+  startShopWatch();
+  startTickets();
+  startUpdates();
   showView(shopReady ? "dashboard" : "settings");
   renderAll();
 }
@@ -950,6 +1159,29 @@ $("refreshStatusBtn").addEventListener("click", async () => {
     showToast(approved ? "Shop approve ho gayi hai." : "Abhi approval baaki hai.");
   } catch (err) {
     showToast(authErrorMessage(err));
+  }
+});
+
+/* ---------- Khud delivery ka vaada ---------- */
+$("saveDeliveryBtn").addEventListener("click", async () => {
+  if (!currentUser) return;
+  if (!$("deliveryAgree").checked) return showToast("Pehle vaade ka box tick karein.");
+  if (!shopDocExists) return showToast("Pehle apna shehar chunein.");
+
+  const btn = $("saveDeliveryBtn");
+  btn.disabled = true;
+  try {
+    await updateDoc(doc(db, "shops", currentUser.uid), {
+      selfDelivery: true,
+      deliveryAgreedAt: serverTimestamp()
+    });
+    await loadShopStatus(currentUser);
+    renderAll();
+    showToast("Khud delivery ka vaada darj ho gaya.");
+  } catch (err) {
+    showToast("Vaada save nahi hua: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -1018,14 +1250,16 @@ $("saveCityBtn").addEventListener("click", async () => {
   }
 });
 
-/* ---------- Orders (live) ---------- */
+/* ---------- Orders aur settlements (live) ---------- */
 function startOrders() {
   if (unsubscribeOrders || !currentUser) return;
   firstOrdersSnapshot = true;
+  ordersLoaded = false;
   const q = query(collection(db, "orders"), where("shopId", "==", currentUser.uid));
   unsubscribeOrders = onSnapshot(q, snap => {
     myOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     myOrders.sort((a, b) => orderTime(b) - orderTime(a));
+    ordersLoaded = true;
     if (!firstOrdersSnapshot) {
       const added = snap.docChanges().some(c => c.type === "added");
       if (added) {
@@ -1035,6 +1269,7 @@ function startOrders() {
     }
     firstOrdersSnapshot = false;
     renderAll();
+    scheduleLockCheck();
   }, err => {
     showToast("Orders load nahi hue: " + (err.code || err.message));
   });
@@ -1042,11 +1277,14 @@ function startOrders() {
 
 function startSettlements() {
   if (unsubscribeSettlements || !currentUser) return;
+  settlementsLoaded = false;
   const q = query(collection(db, "settlements"), where("shopId", "==", currentUser.uid));
   unsubscribeSettlements = onSnapshot(q, snap => {
     settlements = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    settlements.sort((a, b) => settleTime(b) - settleTime(a));
+    settlements.sort((a, b) => tsMs(b) - tsMs(a));
+    settlementsLoaded = true;
     renderAll();
+    scheduleLockCheck();
   }, () => {
     // settlement abhi na dikhe to baaki panel chalta rahe
   });
@@ -1054,10 +1292,6 @@ function startSettlements() {
 
 function orderTime(o) {
   return o.createdAt && typeof o.createdAt.toMillis === "function" ? o.createdAt.toMillis() : Date.now();
-}
-
-function settleTime(s) {
-  return s.createdAt && typeof s.createdAt.toMillis === "function" ? s.createdAt.toMillis() : Date.now();
 }
 
 function formatDate(o) {
@@ -1208,7 +1442,6 @@ function renderOrders() {
     }
 
     const ctrl = el("div", "order-ctrl");
-
     const locked = order.status === "Delivered";
 
     const select = document.createElement("select");
@@ -1313,13 +1546,9 @@ async function updateOrder(order, newStatus, cashCollected, cancelReason, button
   }
 }
 
-/* ---------- Commission ---------- */
+/* ---------- Commission aur payment lock ---------- */
 function commissionOf(o) {
   return Number(o.platformCharge || 0);
-}
-
-function round2(n) {
-  return Math.round(n * 100) / 100;
 }
 
 function computeCommission() {
@@ -1330,7 +1559,53 @@ function computeCommission() {
   return { delivered, total, paid, due: round2(total - paid) };
 }
 
-/* Diya hua paisa sabse purane order/hafte se pehle lagta hai */
+/* Hafta Somvaar se shuru hota hai (India time) */
+function weekStartIST(ms) {
+  const day = Math.floor((ms + IST_MS) / DAY);
+  const monday = day - ((day + 3) % 7);
+  return monday * DAY - IST_MS;
+}
+
+function dueInfo() {
+  const c = computeCommission();
+  const now = Date.now();
+  const thisWeek = weekStartIST(now);
+  const earnedPast = round2(c.delivered
+    .filter(o => orderTime(o) < thisWeek)
+    .reduce((s, o) => s + commissionOf(o), 0));
+  const overdue = round2(Math.max(0, earnedPast - c.paid));
+  const lockAt = thisWeek + GRACE_DAYS * DAY;
+  return Object.assign({}, c, {
+    overdue: overdue,
+    lockAt: lockAt,
+    shouldLock: overdue > 0 && now >= lockAt,
+    inGrace: overdue > 0 && now < lockAt
+  });
+}
+
+/* Data pura aane ke 3 second baad dobara check karke hi lock lagta hai (galat lock se bachne ke liye) */
+function scheduleLockCheck() {
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(maybeSelfLock, 3000);
+}
+
+async function maybeSelfLock() {
+  if (!shopReady || !ordersLoaded || !settlementsLoaded || lockWriting) return;
+  if (!currentShop || currentShop.payLocked === true) return;
+  if (!dueInfo().shouldLock) return;
+  lockWriting = true;
+  try {
+    await updateDoc(doc(db, "shops", currentUser.uid), { payLocked: true });
+    currentShop.payLocked = true;
+    renderAll();
+    showToast("Pichle hafton ka commission baaki hone se dukaan band ho gayi.");
+  } catch (e) {
+    // agli baar dobara koshish hogi
+  } finally {
+    lockWriting = false;
+  }
+}
+
 function allocate(amount, remaining) {
   if (amount <= 0) return ["Diya", remaining];
   if (remaining >= amount) return ["Diya", round2(remaining - amount)];
@@ -1344,14 +1619,6 @@ function paidBadge(status) {
   return el("span", "badge out", "Baaki");
 }
 
-function weekStartOf(ms) {
-  const d = new Date(ms);
-  d.setHours(0, 0, 0, 0);
-  const diff = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - diff);
-  return d.getTime();
-}
-
 function validUpi(id) {
   return /^[A-Za-z0-9._\-]{2,}@[A-Za-z0-9]{2,}$/.test(String(id || ""));
 }
@@ -1363,8 +1630,48 @@ function upiLink(amount) {
     "&cu=INR&tn=" + encodeURIComponent("Commission");
 }
 
+function lockDateText(ms) {
+  return new Date(ms).toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
+}
+
+function renderLockBanner() {
+  const box = $("lockBanner");
+  box.replaceChildren();
+  if (!currentShop || !shopDocExists || !approved) {
+    box.classList.add("hidden");
+    return;
+  }
+
+  const ready = ordersLoaded && settlementsLoaded;
+  const info = ready ? dueInfo() : null;
+
+  if (currentShop.payLocked === true) {
+    const amt = info ? money(info.overdue) : "kuch";
+    box.append("🔒 Pichle hafton ka " + amt + " commission baaki hone se aapki dukaan abhi customer ke orders nahi le rahi. Commission section se UPI se bhejein. Admin ke 'Settlement mila' darj karte hi dukaan apne aap wapas chalu ho jayegi.");
+    const btn = el("button", "btn red", "Commission dekhein");
+    btn.type = "button";
+    btn.addEventListener("click", () => showView("commission"));
+    box.append(btn);
+    box.classList.remove("hidden");
+    return;
+  }
+
+  if (info && info.inGrace) {
+    box.append("⚠️ Pichle hafte ka " + money(info.overdue) + " commission baaki hai. " + lockDateText(info.lockAt) + " tak nahi bhejne par dukaan apne aap band ho jayegi.");
+    const btn = el("button", "btn red", "Abhi bhejein");
+    btn.type = "button";
+    btn.addEventListener("click", () => showView("commission"));
+    box.append(btn);
+    box.classList.remove("hidden");
+    return;
+  }
+
+  box.classList.add("hidden");
+}
+
 function renderCommission() {
-  const c = computeCommission();
+  const info = dueInfo();
+  const c = info;
 
   $("commCount").textContent = c.delivered.length;
   $("commTotal").textContent = money(c.total);
@@ -1372,11 +1679,19 @@ function renderCommission() {
   $("commDueLabel").textContent = c.due < 0 ? "Advance jama" : "Dena baaki";
   $("commDue").textContent = money(Math.abs(c.due));
 
-  // UPI se payment ka box
-  const sunday = weekStartOf(Date.now()) + 6 * DAY;
-  $("payBoxText").textContent = c.due > 0
-    ? "Aapko " + money(c.due) + " Kacha Bazar Express ko UPI se bhejna hai. Har Sunday tak bhej dein (agla din: Sunday, " + fmtDay(sunday) + ")."
-    : (c.due < 0 ? "Aapne zyada bhej diya hai, wo aage ke commission me ghat jayega. 👍" : "Abhi koi dena baaki nahi hai. 👍");
+  const sunday = weekStartIST(Date.now()) + 6 * DAY;
+  let text;
+  if (c.due > 0) {
+    text = "Aapko " + money(c.due) + " Kacha Bazar Express ko UPI se bhejna hai. Har Sunday tak bhej dein (agla Sunday: " + fmtDay(sunday) + ").";
+    if (info.overdue > 0) {
+      text += " Isme se pichle hafton ka " + money(info.overdue) + " pehle dena hai, warna dukaan band ho jayegi.";
+    }
+  } else if (c.due < 0) {
+    text = "Aapne zyada bhej diya hai, wo aage ke commission me ghat jayega. 👍";
+  } else {
+    text = "Abhi koi dena baaki nahi hai. 👍";
+  }
+  $("payBoxText").textContent = text;
 
   const box = $("upiBox");
   box.replaceChildren();
@@ -1402,7 +1717,6 @@ function renderCommission() {
     box.append(el("span", "muted", "UPI ID abhi set nahi hai. Admin se poochein."));
   }
 
-  // Tabs
   const tabs = $("commTabs");
   tabs.replaceChildren();
   [["week", "Hafte-wise"], ["order", "Order-wise"], ["history", "Settlement history"]].forEach(([key, label]) => {
@@ -1430,7 +1744,7 @@ function renderCommission() {
     settlements.forEach(s => {
       const row = el("div", "trow cols-hist");
       row.append(
-        el("div", "", new Date(settleTime(s)).toLocaleDateString("en-IN")),
+        el("div", "", new Date(tsMs(s)).toLocaleDateString("en-IN")),
         el("div", "pname", money(s.amount)),
         el("div", "", s.note || "-")
       );
@@ -1468,10 +1782,9 @@ function renderCommission() {
     return;
   }
 
-  // Hafte-wise
   const weeks = new Map();
   c.delivered.forEach(o => {
-    const key = weekStartOf(orderTime(o));
+    const key = weekStartIST(orderTime(o));
     const w = weeks.get(key) || { start: key, count: 0, comm: 0 };
     w.count += 1;
     w.comm += commissionOf(o);
@@ -1489,7 +1802,7 @@ function renderCommission() {
   ["Hafta (Somvaar se Ravivaar)", "Orders", "Commission", "Status"].forEach(h => head.append(el("div", "", h)));
   table.append(head);
 
-  const thisWeek = weekStartOf(Date.now());
+  const thisWeek = weekStartIST(Date.now());
   asc.reverse().forEach(w => {
     const row = el("div", "trow cols-week");
     row.append(el("div", "", fmtDay(w.start) + " – " + fmtDay(w.start + 6 * DAY) + (w.start === thisWeek ? " (is hafte)" : "")));
@@ -1502,10 +1815,23 @@ function renderCommission() {
 }
 
 /* ---------- Dashboard ---------- */
+function unseenUpdates() {
+  let seen = 0;
+  try { seen = Number(localStorage.getItem(UPD_KEY) || 0); } catch (e) {}
+  return announcements.filter(a => tsMs(a) > seen).length;
+}
+
 function renderTodo() {
   const box = $("todoList");
   box.replaceChildren();
   const items = [];
+
+  if (currentShop && currentShop.payLocked === true) {
+    items.push(["🔒 Commission baaki hone se dukaan band hai", "Commission dekhein", () => showView("commission")]);
+  } else if (ordersLoaded && settlementsLoaded) {
+    const info = dueInfo();
+    if (info.inGrace) items.push(["⚠️ Pichle hafte ka " + money(info.overdue) + " commission baaki hai", "Abhi bhejein", () => showView("commission")]);
+  }
 
   const n = newOrdersCount();
   if (n > 0) items.push(["🔔 " + n + " naye order confirm karne baaki", "Orders dekhein", () => goOrders("new")]);
@@ -1518,6 +1844,9 @@ function renderTodo() {
 
   const comm = computeCommission();
   if (comm.due > 0) items.push(["💸 " + money(comm.due) + " commission dena baaki hai", "Commission dekhein", () => showView("commission")]);
+
+  const unseen = unseenUpdates();
+  if (unseen > 0) items.push(["📢 " + unseen + " naya update aaya hai", "Updates dekhein", () => showView("updates")]);
 
   const out = myProducts.filter(p => Number(p.stock ?? 0) <= 0).length;
   if (out > 0) items.push(["📦 " + out + " product ka stock khatam hai", "Inventory dekhein", () => {
@@ -1645,9 +1974,10 @@ function renderTopbar() {
   $("chipAvatar").textContent = (name.trim().charAt(0) || "D").toUpperCase();
 
   const open = shopIsOpen();
+  const locked = !!(currentShop && currentShop.payLocked === true);
   const top = $("topOpenToggle");
-  top.textContent = open ? "🟢 Dukaan Khuli" : "🔴 Dukaan Band";
-  top.classList.toggle("is-closed", !open);
+  top.textContent = locked ? "🔒 Payment baaki" : (open ? "🟢 Dukaan Khuli" : "🔴 Dukaan Band");
+  top.classList.toggle("is-closed", locked || !open);
   top.classList.toggle("hidden", !shopReady);
 
   const n = newOrdersCount();
@@ -1655,12 +1985,20 @@ function renderTopbar() {
   $("bellCount").classList.toggle("hidden", n === 0);
   $("navOrderBadge").textContent = n;
   $("navOrderBadge").classList.toggle("hidden", n === 0);
+
+  const u = unseenUpdates();
+  $("navUpdBadge").textContent = u;
+  $("navUpdBadge").classList.toggle("hidden", u === 0);
+
   updateTitle(n);
 }
 
 function renderSettings() {
   $("setEmail").textContent = (currentUser && currentUser.email) || "-";
   $("setCity").textContent = hasCity ? currentShop.city : "Abhi chuna nahi gaya";
+  $("setDelivery").textContent = hasDelivery
+    ? "✅ Haan, aap khud delivery karti hain (vaada: " + fmtDateTime(currentShop.deliveryAgreedAt) + ")"
+    : "❌ Abhi vaada nahi kiya. Upar guard me 'Main sehmat hoon' dabayein, tabhi dukaan orders legi.";
   if (document.activeElement !== $("shopNameEdit")) {
     $("shopNameEdit").value = (currentShop && currentShop.name) || "";
   }
@@ -1923,15 +2261,313 @@ function renderPayments() {
 
 $("payFilter").addEventListener("change", renderPayments);
 
-/* ---------- Product popup form ---------- */
+/* ---------- Updates ---------- */
+function startUpdates() {
+  if (unsubscribeUpdates) return;
+  const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"), limit(30));
+  unsubscribeUpdates = onSnapshot(q, snap => {
+    announcements = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (currentView === "updates") markUpdatesSeen();
+    renderAll();
+  }, () => {});
+}
+
+function markUpdatesSeen() {
+  const latest = announcements.reduce((m, a) => Math.max(m, tsMs(a)), 0);
+  if (latest > 0) {
+    try { localStorage.setItem(UPD_KEY, String(latest)); } catch (e) {}
+  }
+  renderTopbar();
+}
+
+function renderUpdates() {
+  const box = $("updatesList");
+  box.replaceChildren();
+  $("emptyUpdates").classList.toggle("hidden", announcements.length > 0);
+  announcements.forEach(a => {
+    const card = el("div", "update");
+    card.append(
+      el("h3", "", a.title || ""),
+      el("div", "muted", fmtDateTime(a.createdAt)),
+      el("p", "", a.body || "")
+    );
+    box.append(card);
+  });
+}
+
+/* ---------- Support ---------- */
+function renderFaq() {
+  const box = $("faqList");
+  box.replaceChildren();
+  FAQ.forEach(([q, a]) => {
+    const d = document.createElement("details");
+    d.append(el("summary", "", q), el("p", "muted", a));
+    box.append(d);
+  });
+}
+renderFaq();
+
+function startTickets() {
+  if (unsubscribeTickets || !currentUser) return;
+  const q = query(collection(db, "supportTickets"), where("shopId", "==", currentUser.uid));
+  unsubscribeTickets = onSnapshot(q, snap => {
+    tickets = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    tickets.sort((a, b) => lastMs(b) - lastMs(a));
+    renderTickets();
+  }, () => {});
+}
+
+function lastMs(t) {
+  return t.lastMessageAt && typeof t.lastMessageAt.toMillis === "function" ? t.lastMessageAt.toMillis() : Date.now();
+}
+
+function renderTickets() {
+  const box = $("ticketList");
+  box.replaceChildren();
+  $("emptyTickets").classList.toggle("hidden", tickets.length > 0);
+
+  tickets.forEach(t => {
+    const row = el("div", "ticket");
+    const info = el("div", "info");
+    info.append(
+      el("div", "pname", t.subject || ""),
+      el("div", "muted", (CATEGORY_LABELS[t.category] || t.category || "") + " · " + fmtDateTime(t.lastMessageAt))
+    );
+
+    const side = el("div", "row-actions");
+    if (t.status === "open" && t.lastSender === "admin") side.append(el("span", "badge new", "Naya jawab"));
+    side.append(el("span", "badge" + (t.status === "closed" ? " cancel" : ""), t.status === "closed" ? "Band" : "Khula"));
+    const open = el("button", "btn light", "Kholein");
+    open.type = "button";
+    open.addEventListener("click", () => openThread(t.id));
+    side.append(open);
+
+    row.append(info, side);
+    box.append(row);
+  });
+}
+
+$("sendTicketBtn").addEventListener("click", async () => {
+  if (!currentUser) return;
+  const subject = $("ticketSubject").value.trim();
+  const message = $("ticketMessage").value.trim();
+  const category = $("ticketCategory").value;
+  if (subject.length < 3) return showToast("Subject kam se kam 3 akshar ka likhein.");
+  if (message.length < 3) return showToast("Apna sandesh likhein.");
+
+  const btn = $("sendTicketBtn");
+  btn.disabled = true;
+  try {
+    const ref = await addDoc(collection(db, "supportTickets"), {
+      shopId: currentUser.uid,
+      shopName: ((currentShop && currentShop.name) || "").slice(0, 80),
+      subject: subject,
+      category: category,
+      status: "open",
+      createdAt: serverTimestamp(),
+      lastMessageAt: serverTimestamp(),
+      lastSender: "shop"
+    });
+    await addDoc(collection(db, "supportTickets", ref.id, "messages"), {
+      sender: "shop",
+      text: message,
+      createdAt: serverTimestamp()
+    });
+    $("ticketSubject").value = "";
+    $("ticketMessage").value = "";
+    showToast("Query bhej di gayi. Jawab yahin dikhega.");
+    openThread(ref.id);
+  } catch (err) {
+    showToast("Query nahi gayi: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function openThread(id) {
+  openTicketId = id;
+  if (unsubscribeThread) unsubscribeThread();
+  threadMessages = [];
+  const q = query(collection(db, "supportTickets", id, "messages"), orderBy("createdAt", "asc"));
+  unsubscribeThread = onSnapshot(q, snap => {
+    threadMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderThread();
+  }, err => showToast("Messages load nahi hue: " + (err.code || err.message)));
+  $("threadCard").classList.remove("hidden");
+  renderThread();
+  $("threadCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderThread() {
+  const t = tickets.find(x => x.id === openTicketId);
+  if (!t) return;
+  $("threadTitle").textContent = t.subject || "";
+  $("threadMeta").textContent = (CATEGORY_LABELS[t.category] || t.category || "") + " · " + (t.status === "closed" ? "Band" : "Khula");
+  const box = $("threadMessages");
+  box.replaceChildren();
+  threadMessages.forEach(m => {
+    const bubble = el("div", "bubble " + (m.sender === "admin" ? "admin" : "shop"));
+    bubble.append(m.text || "");
+    bubble.append(el("small", "", (m.sender === "admin" ? "Kacha Bazar Express" : "Aap") + " · " + fmtDateTime(m.createdAt)));
+    box.append(bubble);
+  });
+}
+
+$("closeThreadBtn").addEventListener("click", () => {
+  if (unsubscribeThread) {
+    unsubscribeThread();
+    unsubscribeThread = null;
+  }
+  openTicketId = null;
+  $("threadCard").classList.add("hidden");
+});
+
+$("sendReplyBtn").addEventListener("click", async () => {
+  if (!currentUser || !openTicketId) return;
+  const text = $("threadReply").value.trim();
+  if (!text) return showToast("Jawab likhein.");
+  const btn = $("sendReplyBtn");
+  btn.disabled = true;
+  try {
+    await addDoc(collection(db, "supportTickets", openTicketId, "messages"), {
+      sender: "shop",
+      text: text,
+      createdAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, "supportTickets", openTicketId), {
+      lastMessageAt: serverTimestamp(),
+      lastSender: "shop",
+      status: "open"
+    });
+    $("threadReply").value = "";
+  } catch (err) {
+    showToast("Jawab nahi gaya: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ---------- Product popup form + price suggestion ---------- */
+function norm(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9\u0900-\u097f\u0980-\u09ff ]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function similar(a, b) {
+  if (a.length < 3 || b.length < 3) return false;
+  return a === b || a.includes(b) || b.includes(a);
+}
+
+async function loadMarket() {
+  if (!currentShop || !currentShop.city) return;
+  if (Date.now() - marketAt < 300000) {
+    updatePriceHint();
+    return;
+  }
+  try {
+    const snap = await getDocs(query(collection(db, "products"), where("city", "==", currentShop.city)));
+    market = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    marketAt = Date.now();
+  } catch (e) {
+    market = [];
+  }
+  updatePriceHint();
+}
+
+function soldLast30(productId) {
+  const since = Date.now() - 30 * DAY;
+  let qty = 0;
+  myOrders.forEach(o => {
+    if (o.status === "Cancelled" || orderTime(o) < since) return;
+    (o.items || []).forEach(i => {
+      if (i.productId === productId) qty += Number(i.qty || 0);
+    });
+  });
+  return qty;
+}
+
+function updatePriceHint() {
+  const box = $("priceHint");
+  box.replaceChildren();
+  if (!currentShop || !currentShop.city || !currentUser) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+  box.append(el("strong", "", "💡 Price suggestion"));
+
+  const name = norm($("productName").value);
+  const unit = $("productUnit").value;
+  const price = Number($("productPrice").value);
+  const mrp = Number($("productOriginalPrice").value);
+
+  if (name.length < 3) {
+    box.append(el("div", "muted", "Product ka naam likhein, phir aapke shehar ki dusri dukaanon ke daam yahan dikhenge."));
+    return;
+  }
+
+  const prices = market
+    .filter(p => p.shopId !== currentUser.uid
+      && String(p.weight || p.unit || "") === unit
+      && Number(p.price) > 0
+      && similar(name, norm(p.name)))
+    .map(p => Number(p.price))
+    .sort((a, b) => a - b);
+
+  if (prices.length > 0) {
+    const min = prices[0];
+    const max = prices[prices.length - 1];
+    const avg = Math.round(prices.reduce((s, x) => s + x, 0) / prices.length);
+    box.append(el("div", "", currentShop.city + " me " + prices.length + " aur dukaan ye product (" + unit + ") bechti hain: sabse kam " + money(min) + ", average " + money(avg) + ", sabse zyada " + money(max) + "."));
+
+    if (Number.isFinite(price) && price > 0) {
+      const diff = Math.round(((price - avg) / avg) * 100);
+      if (price <= min) {
+        box.append(el("div", "good", "✅ Aapka price sabse kam (ya barabar) hai. Grahak ko pasand aayega, bas apna munafa zaroor dekh lein."));
+      } else if (price <= avg) {
+        box.append(el("div", "good", "✅ Aapka price market average se " + Math.abs(diff) + "% kam hai. Achhi bikri ki sambhavna hai."));
+      } else if (price <= avg * 1.1) {
+        box.append(el("div", "", "Aapka price average ke aas-paas hai. Thoda kam (" + money(min) + "–" + money(avg) + " ke beech) rakhne par zyada grahak aa sakte hain."));
+      } else {
+        box.append(el("div", "bad", "⚠️ Aapka price market average se " + diff + "% zyada hai. Zyada daam par bikri kam ho sakti hai."));
+      }
+    }
+    box.append(el("div", "", "👉 Zyada bikri ke liye " + (min === avg ? money(avg) : money(min) + " se " + money(avg)) + " ke beech rakhein (agar aapka munafa bachta ho)."));
+  } else {
+    box.append(el("div", "muted", "Abhi aapke shehar me is product ka (is unit me) tulna ka data nahi hai. Apni kharid ka daam aur zaroori munafa jodkar price rakhein."));
+  }
+
+  if (Number.isFinite(mrp) && mrp > 0 && Number.isFinite(price) && price > 0) {
+    if (mrp > price) {
+      const off = Math.round(((mrp - price) / mrp) * 100);
+      box.append(el("div", "", "Grahak ko " + off + "% OFF dikhega. " + (off < 5 ? "Aam taur par thoda zyada discount grahak ko aakarshit karta hai." : "Discount dikhne se grahak ka dhyan jaldi jata hai.")));
+    } else {
+      box.append(el("div", "bad", "MRP selling price se zyada honi chahiye, tabhi discount dikhega."));
+    }
+  } else {
+    box.append(el("div", "muted", "MRP bharne par grahak ko '% OFF' dikhta hai."));
+  }
+
+  if (editingProductId) {
+    const sold = soldLast30(editingProductId);
+    box.append(el("div", "", "📊 Is product ki pichle 30 din me " + sold + " bikri hui (cancel chhodkar)."));
+  }
+
+  box.append(el("div", "muted", "Ye salah aapke shehar ki dusri dukaanon ke daam par based hai. Isse bikri ki guarantee nahi hoti."));
+}
+
+["productName", "productPrice", "productOriginalPrice"].forEach(id => $(id).addEventListener("input", updatePriceHint));
+$("productUnit").addEventListener("change", updatePriceHint);
+
 function openProductModal(productId) {
-  if (!shopReady) return showToast("Pehle shehar chunein aur approval ka intezaar karein.");
+  if (!shopReady) return showToast("Pehle shehar, delivery ka vaada aur approval poora karein.");
   if (productId) {
     fillProductForm(productId);
   } else {
     resetProductForm(false);
   }
   $("productModal").classList.remove("hidden");
+  updatePriceHint();
+  loadMarket();
 }
 
 function closeProductModal() {
@@ -2015,6 +2651,7 @@ function resetProductForm(showMessage = true) {
   $("saveProductBtn").textContent = "Save Product";
   editingProductId = null;
   if (showMessage) showToast("Form reset ho gaya.");
+  updatePriceHint();
 }
 $("resetFormBtn").addEventListener("click", () => resetProductForm());
 
@@ -2096,6 +2733,7 @@ $("productForm").addEventListener("submit", async event => {
       });
       showToast("Product successfully add ho gaya.");
     }
+    marketAt = 0;
     resetProductForm(false);
     closeProductModal();
     await loadMyProducts();
@@ -2116,6 +2754,7 @@ async function deleteProduct(id) {
   if (!confirm('Kya "' + (product.name || "product") + '" delete karna hai?')) return;
   try {
     await deleteDoc(doc(db, "products", id));
+    marketAt = 0;
     await loadMyProducts();
     showToast("Product delete ho gaya.");
   } catch (err) {
@@ -2126,12 +2765,15 @@ async function deleteProduct(id) {
 /* ---------- Sab kuch dobara dikhao ---------- */
 function renderAll() {
   renderTopbar();
+  renderLockBanner();
   renderDashboard();
   renderOrders();
   renderProductsTable();
   renderInventory();
   renderPayments();
   renderCommission();
+  renderUpdates();
+  renderTickets();
   renderSettings();
 }
 
