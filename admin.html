@@ -10,7 +10,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f7f3;color:#17251b}
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
@@ -22,23 +22,24 @@ h1{font-size:24px;margin:0 0 8px}
 h3{font-size:16px;margin:0 0 10px}
 .muted{color:#647067;font-size:13px;line-height:1.6}
 label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
-input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;background:white}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;background:white}
+textarea{resize:vertical;min-height:100px}
 .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:bold}
 .green{background:#15803d;color:white}
 .light{background:#e8f5eb;color:#166534}
 .red{background:#fee2e2;color:#b91c1c}
 .form{display:grid;gap:14px;max-width:420px}
-.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
 .tab{border:1px solid #d5dfd6;background:#fff;color:#166534;border-radius:8px;padding:10px 16px;font-weight:bold}
 .tab.active{background:#15803d;color:#fff;border-color:#15803d}
 .toolbar{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .stat{background:#f6fbf6;padding:14px;border-radius:12px;border:1px solid #e5eee6}
 .stat strong{display:block;font-size:22px;color:#15803d;margin-top:4px}
-.shop{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.shop-info{min-width:0;flex:1 1 260px}
+.shop{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.shop-info{min-width:0;flex:1 1 280px}
 .shop-name{font-weight:800;font-size:16px;overflow-wrap:anywhere}
-.shop-meta{font-size:13px;color:#647067;line-height:1.7;overflow-wrap:anywhere}
+.shop-meta{font-size:13px;color:#647067;line-height:1.8;overflow-wrap:anywhere}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:bold;margin-right:6px}
 .b-ok{background:#e8f5eb;color:#166534}
 .b-wait{background:#fef3c7;color:#92400e}
@@ -48,13 +49,20 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
 .grid-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 .crow{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px}
 .crow-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0;font-size:14px}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0;font-size:14px}
 .nums b{display:block;font-size:17px;color:#15803d}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .hist{border-top:1px dashed #d5dfd6;margin-top:10px;padding-top:10px}
 .hist-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;font-size:14px;flex-wrap:wrap}
 .uidbox{background:#f3f8f4;border:1px dashed #15803d;border-radius:8px;padding:10px 12px;font-weight:bold;overflow-wrap:anywhere;margin-bottom:12px;font-size:14px}
 .steps{line-height:1.9;font-size:14px;padding-left:20px}
+.ticket{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid #e3ebe4;border-radius:12px;padding:12px;margin-bottom:10px}
+.bubble{max-width:85%;padding:10px 12px;border-radius:12px;margin-bottom:10px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble small{display:block;color:#647067;font-size:11px;margin-top:4px}
+.bubble.shop{background:#f1f5f9}
+.bubble.admin{background:#e8f5eb;margin-left:auto}
+.update{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px}
+.update p{margin:8px 0 0;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:99;max-width:90%}
 @media(max-width:640px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.grid-form{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}}
 </style>
@@ -111,6 +119,8 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
     <div class="tabs">
       <button id="tabShops" class="tab active" type="button">Dukaanein</button>
       <button id="tabComm" class="tab" type="button">Commission</button>
+      <button id="tabSupport" class="tab" type="button">Support <span id="supBadge"></span></button>
+      <button id="tabUpdates" class="tab" type="button">Updates</button>
     </div>
 
     <!-- ===== Dukaanein ===== -->
@@ -159,8 +169,11 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
       </div>
 
       <div class="card">
-        <h1>Commission / Settlement</h1>
-        <p class="muted">Har delivered order ka platform charge (₹30) commission hai. Dukaan se UPI me paisa milne par "Settlement mila" dabake rakam aur UPI ref likhein.</p>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <h1 style="margin:0">Commission / Settlement</h1>
+          <button id="syncLocksBtn" class="btn light" type="button">🔄 Dues check chalayein</button>
+        </div>
+        <p class="muted" style="margin-top:8px">Har delivered order ka platform charge (₹30) commission hai. Pichle hafton ka commission baaki ho to Monday ke 1 din baad (Tuesday se) dukaan apne aap lock hoti hai, aur settlement darj karte hi apne aap khul jaati hai. Ye check is page ke khulte hi aur "Dues check chalayein" dabane par chalta hai.</p>
         <div class="stats">
           <div class="stat"><span class="muted">Kul commission</span><strong id="cTotal">₹0</strong></div>
           <div class="stat"><span class="muted">Ab tak mila</span><strong id="cPaid">₹0</strong></div>
@@ -169,12 +182,75 @@ input,select{width:100%;padding:12px;border:1px solid #d5dfd6;border-radius:8px;
         <div class="toolbar" style="grid-template-columns:1fr 2fr">
           <select id="commFilter">
             <option value="due">Jinka baaki hai</option>
+            <option value="locked">Payment lock wali</option>
             <option value="all">Sab dukaan</option>
           </select>
           <input id="commSearch" type="search" placeholder="Dukaan ka naam dhundhein...">
         </div>
         <div id="commList"></div>
         <div id="emptyComm" class="empty hidden">Koi dukaan nahi mili.</div>
+      </div>
+    </div>
+
+    <!-- ===== Support ===== -->
+    <div id="paneSupport" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <h1 style="margin:0">Support queries</h1>
+          <button id="refreshTicketsBtn" class="btn light" type="button">🔄 Refresh</button>
+        </div>
+        <div class="toolbar" style="grid-template-columns:1fr 2fr;margin-top:14px">
+          <select id="ticketFilter">
+            <option value="open">Khuli queries</option>
+            <option value="waiting">Mera jawab baaki</option>
+            <option value="closed">Band queries</option>
+            <option value="all">Sab</option>
+          </select>
+          <input id="ticketSearch" type="search" placeholder="Dukaan ya subject dhundhein...">
+        </div>
+        <div id="ticketList"></div>
+        <div id="emptyTickets" class="empty hidden">Koi query nahi hai.</div>
+      </div>
+
+      <div id="threadCard" class="card hidden">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+          <div>
+            <h3 id="threadTitle" style="margin:0"></h3>
+            <div id="threadMeta" class="muted"></div>
+          </div>
+          <div class="actions">
+            <button id="closeTicketBtn" class="btn red" type="button">Query band karein</button>
+            <button id="hideThreadBtn" class="btn light" type="button">✕</button>
+          </div>
+        </div>
+        <div id="threadMessages" style="margin:14px 0"></div>
+        <label for="adminReply">Aapka jawab</label>
+        <textarea id="adminReply" maxlength="1000"></textarea>
+        <div style="margin-top:10px"><button id="sendAdminReplyBtn" class="btn green" type="button">Jawab bhejein</button></div>
+      </div>
+    </div>
+
+    <!-- ===== Updates ===== -->
+    <div id="paneUpdates" class="hidden">
+      <div class="card">
+        <h1>Dukaan walon ke liye update</h1>
+        <p class="muted">Yahan likha sandesh sab dukaan walon ke panel me "Updates" me dikhega (naye niyam, naye features, zaroori suchna).</p>
+        <div class="form" style="max-width:640px">
+          <div>
+            <label for="updTitle">Title</label>
+            <input id="updTitle" maxlength="100" placeholder="Jaise: Naya feature aaya hai">
+          </div>
+          <div>
+            <label for="updBody">Sandesh</label>
+            <textarea id="updBody" maxlength="2000"></textarea>
+          </div>
+          <button id="postUpdateBtn" class="btn green" type="button">Update post karein</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pehle ke updates</h3>
+        <div id="updList"></div>
+        <div id="emptyUpd" class="empty hidden">Abhi koi update post nahi hua.</div>
       </div>
     </div>
 
@@ -190,7 +266,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  collection, query, where, serverTimestamp
+  collection, query, where, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -204,6 +280,13 @@ const firebaseConfig = {
 
 /* Shehar ki list: shop.html wali list jaisi hi rakhein */
 const CITIES = ["Balurghat", "Gangarampur", "Buniadpur", "Kushmandi", "Tapan", "Hili"];
+const DAY = 86400000;
+const IST_MS = 19800000;
+const GRACE_DAYS = 1; /* shop.html wali GRACE_DAYS jaisi hi rakhein */
+const CATEGORY_LABELS = {
+  Order: "Order", Payment: "Payment / Commission", Product: "Product / Stock",
+  Account: "Account / Login", Delivery: "Delivery", Other: "Doosra"
+};
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -215,6 +298,10 @@ let shops = [];
 let emails = {};
 let deliveredOrders = [];
 let settlements = [];
+let tickets = [];
+let threadMsgs = [];
+let openTicket = null;
+let announcements = [];
 let openHistory = null;
 let myUidValue = "";
 
@@ -239,6 +326,21 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+function ms(x, field) {
+  const f = field || "createdAt";
+  return x[f] && typeof x[f].toMillis === "function" ? x[f].toMillis() : 0;
+}
+
+function dateTime(ts) {
+  return ts && typeof ts.toDate === "function" ? ts.toDate().toLocaleString("en-IN") : "-";
+}
+
+function weekStartIST(t) {
+  const day = Math.floor((t + IST_MS) / DAY);
+  const monday = day - ((day + 3) % 7);
+  return monday * DAY - IST_MS;
 }
 
 function fillCityFilter() {
@@ -326,19 +428,24 @@ onAuthStateChanged(auth, async user => {
 
 /* ---------- Tabs ---------- */
 function showTab(name) {
-  const shopsTab = name === "shops";
-  $("tabShops").classList.toggle("active", shopsTab);
-  $("tabComm").classList.toggle("active", !shopsTab);
-  $("paneShops").classList.toggle("hidden", !shopsTab);
-  $("paneComm").classList.toggle("hidden", shopsTab);
+  [["shops", "tabShops", "paneShops"], ["comm", "tabComm", "paneComm"],
+   ["support", "tabSupport", "paneSupport"], ["updates", "tabUpdates", "paneUpdates"]].forEach(([key, tab, pane]) => {
+    $(tab).classList.toggle("active", key === name);
+    $(pane).classList.toggle("hidden", key !== name);
+  });
 }
 $("tabShops").addEventListener("click", () => showTab("shops"));
 $("tabComm").addEventListener("click", () => showTab("comm"));
+$("tabSupport").addEventListener("click", () => showTab("support"));
+$("tabUpdates").addEventListener("click", () => showTab("updates"));
 
 /* ---------- Data load ---------- */
 async function loadAll() {
   await loadShops();
   await loadCommissionData();
+  await syncLocks(true);
+  await loadTickets();
+  await loadAnnouncements();
 }
 
 async function loadShops() {
@@ -378,16 +485,7 @@ async function loadCommissionData() {
     showToast("Commission ka data load nahi hua: " + (err.code || err.message));
   }
   renderCommission();
-}
-
-function ms(x) {
-  return x.createdAt && typeof x.createdAt.toMillis === "function" ? x.createdAt.toMillis() : 0;
-}
-
-function createdText(s) {
-  return s.createdAt && typeof s.createdAt.toDate === "function"
-    ? s.createdAt.toDate().toLocaleDateString("en-IN")
-    : "-";
+  renderShops();
 }
 
 /* ---------- Dukaanein ---------- */
@@ -427,13 +525,22 @@ function renderShops() {
     badges.style.margin = "6px 0";
     badges.append(
       badge(shop.approved === true ? "Approved" : "Approval baaki", shop.approved === true ? "b-ok" : "b-wait"),
-      badge(shop.isOpen === false ? "Band" : "Khuli", shop.isOpen === false ? "b-closed" : "b-open")
+      badge(shop.isOpen === false ? "Band" : "Khuli", shop.isOpen === false ? "b-closed" : "b-open"),
+      badge(shop.selfDelivery === true ? "Khud delivery: haan" : "Khud delivery: vaada baaki", shop.selfDelivery === true ? "b-ok" : "b-wait")
     );
-    const meta = el("div", "shop-meta",
-      "📍 " + (shop.city || "shehar nahi chuna") +
-      " · ✉ " + (emails[shop.id] || "email abhi nahi (dukaan ke agle login par aayega)") +
-      " · Bana: " + createdText(shop) +
-      " · ID: " + shop.id);
+    if (shop.payLocked === true) badges.append(badge("🔒 Payment lock", "b-closed"));
+
+    const delivered = deliveredOrders.filter(o => o.shopId === shop.id).length;
+    const meta = el("div", "shop-meta");
+    [
+      "🕒 Sign-up: " + dateTime(shop.createdAt),
+      "📍 Shehar: " + (shop.city || "abhi nahi chuna"),
+      "✉ Email: " + (emails[shop.id] || "abhi nahi (dukaan ke agle login par aayega)"),
+      "🚚 Khud delivery ka vaada: " + (shop.selfDelivery === true ? dateTime(shop.deliveryAgreedAt) : "abhi nahi diya"),
+      "📦 Delivered orders: " + delivered,
+      "🆔 ID: " + shop.id
+    ].forEach(line => meta.append(el("div", "", line)));
+
     info.append(el("div", "shop-name", shop.name || "(naam nahi)"), badges, meta);
 
     const actions = el("div");
@@ -490,17 +597,57 @@ $("saveUpiBtn").addEventListener("click", async () => {
   }
 });
 
-/* ---------- Commission ---------- */
+/* ---------- Commission aur payment lock ---------- */
 function shopCommission(shopId) {
   const orders = deliveredOrders.filter(o => o.shopId === shopId);
   const earned = round2(orders.reduce((s, o) => s + Number(o.platformCharge || 0), 0));
   const mine = settlements.filter(s => s.shopId === shopId);
   const paid = round2(mine.reduce((s, x) => s + Number(x.amount || 0), 0));
-  return { count: orders.length, earned: earned, paid: paid, due: round2(earned - paid), history: mine };
+  return { orders: orders, count: orders.length, earned: earned, paid: paid, due: round2(earned - paid), history: mine };
 }
 
+function dueInfoFor(shopId) {
+  const c = shopCommission(shopId);
+  const now = Date.now();
+  const thisWeek = weekStartIST(now);
+  const earnedPast = round2(c.orders
+    .filter(o => ms(o) < thisWeek)
+    .reduce((s, o) => s + Number(o.platformCharge || 0), 0));
+  const overdue = round2(Math.max(0, earnedPast - c.paid));
+  const lockAt = thisWeek + GRACE_DAYS * DAY;
+  return Object.assign({}, c, { overdue: overdue, lockAt: lockAt, shouldLock: overdue > 0 && now >= lockAt });
+}
+
+/* Har dukaan ka hisaab dekhkar payLocked sahi karo: baaki ho to lock, hisaab saaf ho to unlock */
+async function syncLocks(silent) {
+  let changed = 0;
+  for (const shop of shops) {
+    const info = dueInfoFor(shop.id);
+    if ((shop.payLocked === true) !== info.shouldLock) {
+      try {
+        await updateDoc(doc(db, "shops", shop.id), { payLocked: info.shouldLock });
+        shop.payLocked = info.shouldLock;
+        changed++;
+      } catch (e) {
+        // is dukaan ka lock agli baar dobara check hoga
+      }
+    }
+  }
+  renderShops();
+  renderCommission();
+  if (!silent) showToast(changed > 0 ? changed + " dukaan ka lock/unlock badla." : "Sab dukaanon ka lock sahi hai, koi badlav nahi.");
+}
+
+$("syncLocksBtn").addEventListener("click", async () => {
+  const btn = $("syncLocksBtn");
+  btn.disabled = true;
+  await loadCommissionData();
+  await syncLocks(false);
+  btn.disabled = false;
+});
+
 function renderCommission() {
-  const rows = shops.map(shop => ({ shop: shop, c: shopCommission(shop.id) }));
+  const rows = shops.map(shop => ({ shop: shop, c: dueInfoFor(shop.id) }));
 
   const totalEarned = round2(rows.reduce((s, r) => s + r.c.earned, 0));
   const totalPaid = round2(rows.reduce((s, r) => s + r.c.paid, 0));
@@ -514,6 +661,7 @@ function renderCommission() {
   const visible = rows.filter(r => {
     if (term && !String(r.shop.name || "").toLowerCase().includes(term)) return false;
     if (filter === "due") return r.c.due > 0;
+    if (filter === "locked") return r.shop.payLocked === true;
     return true;
   }).sort((a, b) => b.c.due - a.c.due);
 
@@ -526,7 +674,9 @@ function renderCommission() {
 
     const top = el("div", "crow-top");
     const name = el("div");
-    name.append(el("div", "shop-name", r.shop.name || "(naam nahi)"),
+    const title = el("div", "shop-name", r.shop.name || "(naam nahi)");
+    if (r.shop.payLocked === true) title.append(" ", badge("🔒 Payment lock", "b-closed"));
+    name.append(title,
       el("div", "shop-meta", "📍 " + (r.shop.city || "-") + " · ✉ " + (emails[r.shop.id] || "-")));
 
     const actions = el("div", "actions");
@@ -544,7 +694,8 @@ function renderCommission() {
 
     const nums = el("div", "nums");
     [["Delivered orders", String(r.c.count)], ["Kul commission", money(r.c.earned)],
-     ["Mila", money(r.c.paid)], [r.c.due < 0 ? "Advance" : "Dena baaki", money(Math.abs(r.c.due))]]
+     ["Mila", money(r.c.paid)], [r.c.due < 0 ? "Advance" : "Dena baaki", money(Math.abs(r.c.due))],
+     ["Pichle hafton ka baaki", money(r.c.overdue)]]
       .forEach(([label, value]) => {
         const cell = el("div");
         cell.append(el("span", "muted", label), el("b", "", value));
@@ -560,9 +711,7 @@ function renderCommission() {
       } else {
         r.c.history.forEach(s => {
           const hr = el("div", "hist-row");
-          const date = s.createdAt && typeof s.createdAt.toDate === "function"
-            ? s.createdAt.toDate().toLocaleString("en-IN") : "-";
-          hr.append(el("span", "", date + " · " + money(s.amount) + (s.note ? " · " + s.note : "")));
+          hr.append(el("span", "", dateTime(s.createdAt) + " · " + money(s.amount) + (s.note ? " · " + s.note : "")));
           const del = el("button", "btn red", "Hatayein");
           del.type = "button";
           del.addEventListener("click", () => removeSettlement(s, del));
@@ -597,8 +746,9 @@ async function addSettlement(shop, due, button) {
       createdAt: serverTimestamp(),
       createdBy: auth.currentUser.uid
     });
-    showToast("Settlement darj ho gayi: " + money(amount));
     await loadCommissionData();
+    await syncLocks(true);
+    showToast("Settlement darj ho gayi: " + money(amount) + (shop.payLocked === true ? " (dukaan abhi bhi lock hai, kyunki hisaab poora saaf nahi hua)" : ". Dukaan ka lock hisaab ke hisaab se update ho gaya."));
   } catch (err) {
     showToast("Darj nahi hui: " + (err.code || err.message));
   } finally {
@@ -611,8 +761,9 @@ async function removeSettlement(s, button) {
   button.disabled = true;
   try {
     await deleteDoc(doc(db, "settlements", s.id));
-    showToast("Entry hata di gayi.");
     await loadCommissionData();
+    await syncLocks(true);
+    showToast("Entry hata di gayi.");
   } catch (err) {
     showToast("Hata nahi payi: " + (err.code || err.message));
   } finally {
@@ -622,6 +773,216 @@ async function removeSettlement(s, button) {
 
 $("commFilter").addEventListener("change", renderCommission);
 $("commSearch").addEventListener("input", renderCommission);
+
+/* ---------- Support ---------- */
+function lastMs(t) {
+  return ms(t, "lastMessageAt");
+}
+
+async function loadTickets() {
+  try {
+    const snap = await getDocs(collection(db, "supportTickets"));
+    tickets = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    tickets.sort((a, b) => lastMs(b) - lastMs(a));
+  } catch (err) {
+    tickets = [];
+    showToast("Support queries load nahi hui: " + (err.code || err.message));
+  }
+  renderTickets();
+}
+
+function renderTickets() {
+  const waiting = tickets.filter(t => t.status === "open" && t.lastSender === "shop").length;
+  $("supBadge").textContent = waiting > 0 ? "(" + waiting + ")" : "";
+
+  const filter = $("ticketFilter").value;
+  const term = $("ticketSearch").value.trim().toLowerCase();
+
+  const visible = tickets.filter(t => {
+    if (filter === "open" && t.status !== "open") return false;
+    if (filter === "closed" && t.status !== "closed") return false;
+    if (filter === "waiting" && !(t.status === "open" && t.lastSender === "shop")) return false;
+    if (term && !(String(t.shopName || "") + " " + String(t.subject || "")).toLowerCase().includes(term)) return false;
+    return true;
+  });
+
+  const box = $("ticketList");
+  box.replaceChildren();
+  $("emptyTickets").classList.toggle("hidden", visible.length > 0);
+
+  visible.forEach(t => {
+    const row = el("div", "ticket");
+    const info = el("div");
+    info.append(
+      el("div", "shop-name", t.subject || ""),
+      el("div", "muted", (t.shopName || "") + " · " + (CATEGORY_LABELS[t.category] || t.category || "") + " · " + dateTime(t.lastMessageAt))
+    );
+    const side = el("div", "actions");
+    if (t.status === "open" && t.lastSender === "shop") side.append(badge("Jawab baaki", "b-wait"));
+    side.append(badge(t.status === "closed" ? "Band" : "Khula", t.status === "closed" ? "b-closed" : "b-open"));
+    const open = el("button", "btn light", "Kholein");
+    open.type = "button";
+    open.addEventListener("click", () => openAdminThread(t));
+    side.append(open);
+    row.append(info, side);
+    box.append(row);
+  });
+}
+
+async function openAdminThread(t) {
+  openTicket = t;
+  $("threadCard").classList.remove("hidden");
+  $("threadTitle").textContent = t.subject || "";
+  $("threadMeta").textContent = (t.shopName || "") + " · " + (CATEGORY_LABELS[t.category] || t.category || "") + " · " + (t.status === "closed" ? "Band" : "Khula");
+  $("closeTicketBtn").classList.toggle("hidden", t.status === "closed");
+  await loadThread();
+  $("threadCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function loadThread() {
+  if (!openTicket) return;
+  try {
+    const snap = await getDocs(query(collection(db, "supportTickets", openTicket.id, "messages"), orderBy("createdAt", "asc")));
+    threadMsgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (err) {
+    threadMsgs = [];
+    showToast("Messages load nahi hue: " + (err.code || err.message));
+  }
+  const box = $("threadMessages");
+  box.replaceChildren();
+  threadMsgs.forEach(m => {
+    const bubble = el("div", "bubble " + (m.sender === "admin" ? "admin" : "shop"));
+    bubble.append(m.text || "");
+    bubble.append(el("small", "", (m.sender === "admin" ? "Aap (admin)" : (openTicket.shopName || "Dukaan")) + " · " + dateTime(m.createdAt)));
+    box.append(bubble);
+  });
+}
+
+$("sendAdminReplyBtn").addEventListener("click", async () => {
+  if (!openTicket) return;
+  const text = $("adminReply").value.trim();
+  if (!text) return showToast("Jawab likhein.");
+  const btn = $("sendAdminReplyBtn");
+  btn.disabled = true;
+  try {
+    await addDoc(collection(db, "supportTickets", openTicket.id, "messages"), {
+      sender: "admin",
+      text: text,
+      createdAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, "supportTickets", openTicket.id), {
+      lastMessageAt: serverTimestamp(),
+      lastSender: "admin",
+      status: "open"
+    });
+    $("adminReply").value = "";
+    openTicket.status = "open";
+    openTicket.lastSender = "admin";
+    await loadThread();
+    await loadTickets();
+    showToast("Jawab bhej diya.");
+  } catch (err) {
+    showToast("Jawab nahi gaya: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("closeTicketBtn").addEventListener("click", async () => {
+  if (!openTicket) return;
+  if (!confirm("Ye query band karein? Dukaan wala dobara jawab dega to wo phir khul jayegi.")) return;
+  try {
+    await updateDoc(doc(db, "supportTickets", openTicket.id), { status: "closed" });
+    openTicket.status = "closed";
+    $("closeTicketBtn").classList.add("hidden");
+    await loadTickets();
+    showToast("Query band ho gayi.");
+  } catch (err) {
+    showToast("Band nahi hui: " + (err.code || err.message));
+  }
+});
+
+$("hideThreadBtn").addEventListener("click", () => {
+  openTicket = null;
+  $("threadCard").classList.add("hidden");
+});
+
+$("refreshTicketsBtn").addEventListener("click", async () => {
+  await loadTickets();
+  if (openTicket) await loadThread();
+});
+$("ticketFilter").addEventListener("change", renderTickets);
+$("ticketSearch").addEventListener("input", renderTickets);
+
+/* ---------- Updates ---------- */
+async function loadAnnouncements() {
+  try {
+    const snap = await getDocs(query(collection(db, "announcements"), orderBy("createdAt", "desc")));
+    announcements = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (err) {
+    announcements = [];
+    showToast("Updates load nahi hue: " + (err.code || err.message));
+  }
+  renderAnnouncements();
+}
+
+function renderAnnouncements() {
+  const box = $("updList");
+  box.replaceChildren();
+  $("emptyUpd").classList.toggle("hidden", announcements.length > 0);
+  announcements.forEach(a => {
+    const card = el("div", "update");
+    const top = el("div");
+    top.style.cssText = "display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center";
+    const head = el("div");
+    head.append(el("div", "shop-name", a.title || ""), el("div", "muted", dateTime(a.createdAt)));
+    const del = el("button", "btn red", "Hatayein");
+    del.type = "button";
+    del.addEventListener("click", () => deleteAnnouncement(a, del));
+    top.append(head, del);
+    card.append(top, el("p", "", a.body || ""));
+    box.append(card);
+  });
+}
+
+$("postUpdateBtn").addEventListener("click", async () => {
+  const title = $("updTitle").value.trim();
+  const body = $("updBody").value.trim();
+  if (title.length < 3) return showToast("Title kam se kam 3 akshar ka likhein.");
+  if (body.length < 3) return showToast("Sandesh likhein.");
+  const btn = $("postUpdateBtn");
+  btn.disabled = true;
+  try {
+    await addDoc(collection(db, "announcements"), {
+      title: title,
+      body: body,
+      createdAt: serverTimestamp(),
+      createdBy: auth.currentUser.uid
+    });
+    $("updTitle").value = "";
+    $("updBody").value = "";
+    showToast("Update post ho gaya. Dukaan walon ko dikhega.");
+    await loadAnnouncements();
+  } catch (err) {
+    showToast("Post nahi hua: " + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function deleteAnnouncement(a, button) {
+  if (!confirm('"' + (a.title || "update") + '" hatayein?')) return;
+  button.disabled = true;
+  try {
+    await deleteDoc(doc(db, "announcements", a.id));
+    showToast("Update hata diya gaya.");
+    await loadAnnouncements();
+  } catch (err) {
+    showToast("Hata nahi paya: " + (err.code || err.message));
+  } finally {
+    button.disabled = false;
+  }
+}
 </script>
 </body>
 </html>
