@@ -33,11 +33,13 @@ textarea{resize:vertical;min-height:100px}
 .tab{border:1px solid #d5dfd6;background:#fff;color:#166534;border-radius:8px;padding:10px 16px;font-weight:bold}
 .tab.active{background:#15803d;color:#fff;border-color:#15803d}
 .toolbar{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-bottom:14px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .stat{background:#f6fbf6;padding:14px;border-radius:12px;border:1px solid #e5eee6}
 .stat strong{display:block;font-size:22px;color:#15803d;margin-top:4px}
 .shop{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
-.shop-info{min-width:0;flex:1 1 280px}
+.shop.new{border-color:#f59e0b;background:#fffdf5}
+.shop-info{min-width:0;flex:1 1 300px}
 .shop-name{font-weight:800;font-size:16px;overflow-wrap:anywhere}
 .shop-meta{font-size:13px;color:#647067;line-height:1.8;overflow-wrap:anywhere}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:bold;margin-right:6px}
@@ -46,6 +48,11 @@ textarea{resize:vertical;min-height:100px}
 .b-open{background:#dbeafe;color:#1e40af}
 .b-closed{background:#fee2e2;color:#b91c1c}
 .empty{text-align:center;padding:25px;color:#647067}
+.checklist{margin:8px 0;font-size:13px;line-height:1.9}
+.checklist .ok{color:#166534}
+.checklist .no{color:#b91c1c}
+.reason{background:#fee2e2;color:#991b1c;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:6px}
+.shop-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:150px}
 .grid-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 .crow{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px}
 .crow-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
@@ -64,7 +71,7 @@ textarea{resize:vertical;min-height:100px}
 .update{border:1px solid #e3ebe4;border-radius:12px;padding:14px;margin-bottom:12px}
 .update p{margin:8px 0 0;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251b;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:99;max-width:90%}
-@media(max-width:640px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.grid-form{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.toolbar{grid-template-columns:1fr}.stats,.stats.three{grid-template-columns:1fr 1fr;gap:8px}.grid-form{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}.shop-actions{min-width:100%;flex-direction:row;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -117,7 +124,7 @@ textarea{resize:vertical;min-height:100px}
   <section id="panelSection" class="hidden">
 
     <div class="tabs">
-      <button id="tabShops" class="tab active" type="button">Dukaanein</button>
+      <button id="tabShops" class="tab active" type="button">Dukaanein <span id="shopBadge"></span></button>
       <button id="tabComm" class="tab" type="button">Commission</button>
       <button id="tabSupport" class="tab" type="button">Support <span id="supBadge"></span></button>
       <button id="tabUpdates" class="tab" type="button">Updates</button>
@@ -126,18 +133,20 @@ textarea{resize:vertical;min-height:100px}
     <!-- ===== Dukaanein ===== -->
     <div id="paneShops">
       <div class="card">
-        <h1>Dukaanon ki list</h1>
-        <p class="muted">Approve karne par dukaan products daal payegi aur customer ko dikhegi. Block karne par uske products customer ko dikhna band ho jaate hain.</p>
+        <h1>Dukaanon ki list aur approval</h1>
+        <p class="muted">Naye registration yahan "Approval baaki" me aate hain. Approve karne se pehle checklist dekhein: shehar chuna ho aur khud delivery ka vaada diya ho. Approve hone ke baad hi dukaan products daal sakti hai aur customer ko dikhti hai.</p>
 
         <div class="stats">
           <div class="stat"><span class="muted">Kul dukaan</span><strong id="statTotal">0</strong></div>
           <div class="stat"><span class="muted">Approval baaki</span><strong id="statPending">0</strong></div>
           <div class="stat"><span class="muted">Approved</span><strong id="statApproved">0</strong></div>
+          <div class="stat"><span class="muted">Reject / Block</span><strong id="statBlocked">0</strong></div>
         </div>
 
         <div class="toolbar">
           <select id="filterStatus">
             <option value="pending">Approval baaki</option>
+            <option value="blocked">Reject / Block</option>
             <option value="approved">Approved</option>
             <option value="all">Sab</option>
           </select>
@@ -174,7 +183,7 @@ textarea{resize:vertical;min-height:100px}
           <button id="syncLocksBtn" class="btn light" type="button">🔄 Dues check chalayein</button>
         </div>
         <p class="muted" style="margin-top:8px">Har delivered order ka platform charge (₹30) commission hai. Pichle hafton ka commission baaki ho to Monday ke 1 din baad (Tuesday se) dukaan apne aap lock hoti hai, aur settlement darj karte hi apne aap khul jaati hai. Ye check is page ke khulte hi aur "Dues check chalayein" dabane par chalta hai.</p>
-        <div class="stats">
+        <div class="stats three">
           <div class="stat"><span class="muted">Kul commission</span><strong id="cTotal">₹0</strong></div>
           <div class="stat"><span class="muted">Ab tak mila</span><strong id="cPaid">₹0</strong></div>
           <div class="stat"><span class="muted">Dena baaki (sab dukaan)</span><strong id="cDue">₹0</strong></div>
@@ -488,22 +497,43 @@ async function loadCommissionData() {
   renderShops();
 }
 
-/* ---------- Dukaanein ---------- */
+/* ---------- Dukaanein aur approval ---------- */
 function badge(text, cls) {
   return el("span", "badge " + cls, text);
 }
 
+function isBlocked(shop) {
+  return shop.approved !== true && typeof shop.blockReason === "string" && shop.blockReason.trim() !== "";
+}
+
+function isPending(shop) {
+  return shop.approved !== true && !isBlocked(shop);
+}
+
+function isComplete(shop) {
+  return !!shop.city && shop.selfDelivery === true;
+}
+
+function checkRow(ok, text) {
+  const row = el("div", ok ? "ok" : "no", (ok ? "✅ " : "❌ ") + text);
+  return row;
+}
+
 function renderShops() {
+  const pendingCount = shops.filter(isPending).length;
   $("statTotal").textContent = shops.length;
-  $("statPending").textContent = shops.filter(s => s.approved !== true).length;
+  $("statPending").textContent = pendingCount;
   $("statApproved").textContent = shops.filter(s => s.approved === true).length;
+  $("statBlocked").textContent = shops.filter(isBlocked).length;
+  $("shopBadge").textContent = pendingCount > 0 ? "(" + pendingCount + ")" : "";
 
   const status = $("filterStatus").value;
   const city = $("filterCity").value;
   const term = $("searchInput").value.trim().toLowerCase();
 
   const visible = shops.filter(s => {
-    if (status === "pending" && s.approved === true) return false;
+    if (status === "pending" && !isPending(s)) return false;
+    if (status === "blocked" && !isBlocked(s)) return false;
     if (status === "approved" && s.approved !== true) return false;
     if (city && s.city !== city) return false;
     if (term) {
@@ -517,16 +547,21 @@ function renderShops() {
   list.replaceChildren();
   $("emptyList").classList.toggle("hidden", visible.length > 0);
 
+  const now = Date.now();
+
   visible.forEach(shop => {
-    const row = el("div", "shop");
+    const fresh = isPending(shop) && ms(shop) > 0 && now - ms(shop) < DAY;
+    const row = el("div", "shop" + (fresh ? " new" : ""));
 
     const info = el("div", "shop-info");
     const badges = el("div");
     badges.style.margin = "6px 0";
+    if (fresh) badges.append(badge("🆕 Naya registration", "b-wait"));
     badges.append(
-      badge(shop.approved === true ? "Approved" : "Approval baaki", shop.approved === true ? "b-ok" : "b-wait"),
-      badge(shop.isOpen === false ? "Band" : "Khuli", shop.isOpen === false ? "b-closed" : "b-open"),
-      badge(shop.selfDelivery === true ? "Khud delivery: haan" : "Khud delivery: vaada baaki", shop.selfDelivery === true ? "b-ok" : "b-wait")
+      shop.approved === true
+        ? badge("Approved", "b-ok")
+        : (isBlocked(shop) ? badge("Reject / Block", "b-closed") : badge("Approval baaki", "b-wait")),
+      badge(shop.isOpen === false ? "Band" : "Khuli", shop.isOpen === false ? "b-closed" : "b-open")
     );
     if (shop.payLocked === true) badges.append(badge("🔒 Payment lock", "b-closed"));
 
@@ -543,25 +578,84 @@ function renderShops() {
 
     info.append(el("div", "shop-name", shop.name || "(naam nahi)"), badges, meta);
 
-    const actions = el("div");
-    const approve = el("button", "btn " + (shop.approved === true ? "red" : "green"),
-      shop.approved === true ? "Block karein" : "Approve karein");
-    approve.type = "button";
-    approve.addEventListener("click", () => setApproved(shop, shop.approved !== true, approve));
-    actions.append(approve);
+    if (shop.approved !== true) {
+      const check = el("div", "checklist");
+      check.append(
+        el("strong", "", "Approval se pehle checklist:"),
+        checkRow(true, "Account bana hai"),
+        checkRow(!!shop.city, "Shehar chuna hai"),
+        checkRow(shop.selfDelivery === true, "Khud delivery ka vaada diya hai"),
+        checkRow(!!emails[shop.id], "Email darj hai")
+      );
+      info.append(check);
+    }
+
+    if (isBlocked(shop)) {
+      info.append(el("div", "reason", "Reject/Block ki wajah (dukaan wale ko dikhti hai): " + shop.blockReason));
+    }
+
+    const actions = el("div", "shop-actions");
+
+    if (shop.approved === true) {
+      const block = el("button", "btn red", "Block karein");
+      block.type = "button";
+      block.addEventListener("click", () => rejectShop(shop, true, block));
+      actions.append(block);
+    } else {
+      const approve = el("button", "btn green", isBlocked(shop) ? "Dobara approve karein" : "Approve karein");
+      approve.type = "button";
+      if (!isComplete(shop)) {
+        approve.disabled = true;
+        actions.append(approve, el("div", "muted", "Registration adhoori hai. Dukaan wale ke shehar aur khud delivery ke vaade ke baad hi approve kar sakte hain."));
+      } else {
+        approve.addEventListener("click", () => approveShop(shop, approve));
+        actions.append(approve);
+      }
+      if (!isBlocked(shop)) {
+        const reject = el("button", "btn red", "Reject karein");
+        reject.type = "button";
+        reject.addEventListener("click", () => rejectShop(shop, false, reject));
+        actions.append(reject);
+      }
+    }
 
     row.append(info, actions);
     list.append(row);
   });
 }
 
-async function setApproved(shop, value, button) {
-  if (!value && !confirm('"' + (shop.name || "dukaan") + '" ko block karein? Uske products customer ko dikhna band ho jayenge.')) return;
+async function approveShop(shop, button) {
+  if (!isComplete(shop)) return showToast("Registration adhoori hai.");
+  if (!confirm('"' + (shop.name || "dukaan") + '" ko approve karein? Approve hote hi dukaan products daal sakti hai aur customer ko dikhegi.')) return;
   button.disabled = true;
   try {
-    await updateDoc(doc(db, "shops", shop.id), { approved: value });
-    shop.approved = value;
-    showToast(value ? "Dukaan approve ho gayi." : "Dukaan block ho gayi.");
+    await updateDoc(doc(db, "shops", shop.id), { approved: true, blockReason: "" });
+    shop.approved = true;
+    shop.blockReason = "";
+    showToast("Dukaan approve ho gayi. Dukaan wale ke screen par turant dikh jayega.");
+    renderShops();
+  } catch (err) {
+    showToast("Approve nahi hui: " + (err.code || err.message));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function rejectShop(shop, wasApproved, button) {
+  const text = wasApproved
+    ? 'Block karne ki wajah likhein (dukaan wale ko dikhegi):'
+    : 'Reject karne ki wajah likhein (dukaan wale ko dikhegi):';
+  const raw = prompt(text, "");
+  if (raw === null) return;
+  const reason = raw.trim().slice(0, 200);
+  if (reason.length < 3) return showToast("Wajah kam se kam 3 akshar ki likhein.");
+
+  button.disabled = true;
+  try {
+    await updateDoc(doc(db, "shops", shop.id), { approved: false, blockReason: reason });
+    shop.approved = false;
+    shop.blockReason = reason;
+    showToast(wasApproved ? "Dukaan block ho gayi." : "Registration reject ho gayi.");
     renderShops();
   } catch (err) {
     showToast("Badlav nahi hua: " + (err.code || err.message));
@@ -748,7 +842,7 @@ async function addSettlement(shop, due, button) {
     });
     await loadCommissionData();
     await syncLocks(true);
-    showToast("Settlement darj ho gayi: " + money(amount) + (shop.payLocked === true ? " (dukaan abhi bhi lock hai, kyunki hisaab poora saaf nahi hua)" : ". Dukaan ka lock hisaab ke hisaab se update ho gaya."));
+    showToast("Settlement darj ho gayi: " + money(amount) + ". Dukaan ka lock hisaab ke hisaab se update ho gaya.");
   } catch (err) {
     showToast("Darj nahi hui: " + (err.code || err.message));
   } finally {
